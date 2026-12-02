@@ -1,333 +1,979 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-TRAIN | Profe Eloy — Running y Fuerza</title>
-  <meta name="description" content="Entrenamiento personalizado de running y fuerza con el Profe Eloy. Sede presencial en Oxígeno 4 (Mar del Plata) y modalidad online." />
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --card: #162032;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f97316;
-      --accent-hover: #ea580c;
-      --border: rgba(255, 255, 255, 0.1);
-    }
+  <title>E-TRAIN | Plataforma de Entrenamiento Inteligente • Running & Fuerza</title>
+  <meta name="description" content="Entrenamiento inteligente de Running y Fuerza con app PWA, cálculo automático de zonas Z1-Z5, 1RM y monitoreo de carga. Presencial en Mar del Plata, Online y Licencia SaaS para entrenadores." />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js para el gráfico de Triple Capa -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Google Fonts: Montserrat (800 italic) y Barlow Semi Condensed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&family=Montserrat:ital,wght@0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(8px);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 68px;
-      gap: 16px;
-    }
-
-    .brand {
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: 0.03em;
-    }
-
-    .brand span {
-      color: var(--accent);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      transition: background 0.2s ease, transform 0.15s ease;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: #273549;
-    }
-
-    .hero {
-      padding: 72px 0 56px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(249, 115, 22, 0.15);
-      color: #fdba74;
-      border: 1px solid rgba(249, 115, 22, 0.35);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 18px;
-    }
-
-    h1 {
-      font-size: clamp(2.1rem, 5vw, 3.3rem);
-      line-height: 1.15;
-      font-weight: 800;
-      max-width: 780px;
-      margin-bottom: 18px;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 1.1rem;
-      max-width: 650px;
-      margin-bottom: 28px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    section {
-      padding: 52px 0;
-      border-top: 1px solid var(--border);
-    }
-
-    h2 {
-      font-size: 1.75rem;
-      margin-bottom: 10px;
-    }
-
-    .section-subtitle {
-      color: var(--muted);
-      margin-bottom: 28px;
-      max-width: 650px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-    }
-
-    .card h3 {
-      font-size: 1.2rem;
-      margin-bottom: 10px;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.96rem;
-      margin-bottom: 14px;
-    }
-
-    .card ul {
-      list-style: none;
-      color: #cbd5e1;
-      font-size: 0.92rem;
-    }
-
-    .card li {
-      margin-bottom: 7px;
-    }
-
-    .card li::before {
-      content: "• ";
-      color: var(--accent);
-      font-weight: bold;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 32px 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    @media (max-width: 640px) {
-      .nav-links {
-        display: none;
+  <!-- Configuración de Tailwind con los colores exactos de E-TRAIN -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            etrainBg: '#0f172a',
+            etrainDark: '#0b1120',
+            etrainCard: '#1e293b',
+            etrainBorder: '#334155',
+            etrainPrimary: '#3b82f6',
+            etrainAccent: '#10b981',
+            etrainWarn: '#f59e0b',
+            etrainText: '#f8fafc',
+            etrainMuted: '#94a3b8',
+          },
+          fontFamily: {
+            display: ['Montserrat', 'sans-serif'],
+            sans: ['"Barlow Semi Condensed"', 'system-ui', 'sans-serif'],
+          }
+        }
       }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-style: italic;
+    }
+    /* Efecto sutil de brillo de fondo */
+    .hero-glow {
+      background: radial-gradient(circle at 70% 30%, rgba(59, 130, 246, 0.16) 0%, rgba(16, 185, 129, 0.08) 40%, rgba(15, 23, 42, 0) 70%);
+    }
+    /* Estilo personalizado para el slider de VAM */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #0b1120;
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #f8fafc;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    /* Animación suave para tabs y acordeones */
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="container nav">
-      <a href="#" class="brand">E-TRAIN <span>| PROFE ELOY</span></a>
-      <nav class="nav-links">
-        <a href="#modalidades">Modalidades</a>
-        <a href="#app">App E-TRAIN</a>
-        <a href="#contacto">Contacto</a>
-      </nav>
-      <a href="https://app.etrain.com.ar" class="btn btn-primary" target="_blank" rel="noopener">Abrir App</a>
+<body class="antialiased selection:bg-etrainPrimary selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- 1. NAVBAR FIJA SUPERIOR                                               -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-etrainBg/90 backdrop-blur-md border-b border-etrainBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo con imagen real + respaldo automático -->
+        <a href="#" class="flex items-center gap-2.5 group">
+          <img
+            src="./logo.png"
+            alt="Logo E-TRAIN"
+            class="h-10 w-auto object-contain rounded-lg"
+            onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
+          />
+          <div id="logoFallback" style="display: none;" class="w-9 h-9 rounded-lg bg-gradient-to-br from-etrainPrimary to-etrainAccent items-center justify-center shadow-lg shadow-etrainPrimary/20">
+            <span class="font-brand font-black text-white text-lg tracking-tighter">E</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-brand font-extrabold text-xl tracking-wide text-white leading-none">
+              E-<span class="text-etrainAccent">TRAIN</span>
+            </span>
+            <span class="text-[10px] uppercase tracking-widest text-etrainMuted font-bold">Running & Fuerza</span>
+          </div>
+        </a>
+
+        <!-- Enlaces Desktop -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-bold uppercase tracking-wider text-etrainMuted">
+          <a href="#audiencia" onclick="switchAudienceTab('atletas')" class="hover:text-white transition-colors">Atletas</a>
+          <a href="#audiencia" onclick="switchAudienceTab('entrenadores')" class="hover:text-white transition-colors">Entrenadores</a>
+          <a href="#triple-capa" class="hover:text-white transition-colors">Demo Interactiva</a>
+          <a href="#planes" class="hover:text-white transition-colors">Planes</a>
+          <a href="#contacto" class="hover:text-white transition-colors">Contacto</a>
+        </nav>
+
+        <!-- Botones CTA Desktop -->
+        <div class="hidden sm:flex items-center gap-3">
+          <a href="./index.html" class="px-3.5 py-2 rounded-lg border border-etrainBorder text-etrainText hover:border-etrainPrimary hover:text-etrainPrimary text-xs font-bold uppercase tracking-wider transition-all">
+            Ingresar a la App
+          </a>
+          <a href="#planes" class="px-4 py-2 rounded-lg bg-etrainAccent hover:bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-etrainAccent/20 transition-all">
+            Empezar ahora
+          </a>
+        </div>
+
+        <!-- Botón Menú Móvil -->
+        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg border border-etrainBorder text-etrainText hover:bg-etrainCard" aria-label="Abrir menú">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú Desplegable Móvil -->
+    <div id="mobileMenu" class="hidden md:hidden bg-etrainCard border-b border-etrainBorder px-4 pt-2 pb-4 space-y-2">
+      <a href="#audiencia" onclick="switchAudienceTab('atletas'); toggleMobileMenu()" class="block py-2 text-sm font-bold uppercase text-etrainText hover:text-etrainAccent">Atletas</a>
+      <a href="#audiencia" onclick="switchAudienceTab('entrenadores'); toggleMobileMenu()" class="block py-2 text-sm font-bold uppercase text-etrainText hover:text-etrainAccent">Entrenadores (SaaS)</a>
+      <a href="#triple-capa" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold uppercase text-etrainText hover:text-etrainAccent">Demo Interactiva</a>
+      <a href="#planes" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold uppercase text-etrainText hover:text-etrainAccent">Planes</a>
+      <a href="#contacto" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold uppercase text-etrainText hover:text-etrainAccent">Contacto</a>
+      <div class="pt-3 border-t border-etrainBorder flex flex-col gap-2">
+        <a href="./index.html" class="w-full text-center py-2.5 rounded-lg border border-etrainPrimary text-etrainPrimary text-sm font-bold uppercase">Ingresar a la App</a>
+        <a href="#planes" onclick="toggleMobileMenu()" class="w-full text-center py-2.5 rounded-lg bg-etrainAccent text-slate-950 text-sm font-extrabold uppercase">Empezar ahora</a>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="hero" style="border-top: none;">
-      <div class="container">
-        <div class="badge">Mar del Plata · Presencial en Oxígeno 4 y Modalidad Online</div>
-        <h1>Entrenamiento de running y fuerza con planificación real</h1>
-        <p>
-          Planes estructurados, seguimiento continuo y evaluación constante para corredores y deportistas
-          que buscan mejorar su rendimiento con criterio técnico y acompañamiento cercano.
+  <!-- ===================================================================== -->
+  <!-- 2. HERO SECTION + MOCKUP INTERACTIVO DE CELULAR                       -->
+  <!-- ===================================================================== -->
+  <section class="relative pt-28 pb-16 lg:pt-36 lg:pb-24 hero-glow overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Columna Izquierda: Propuesta de Valor -->
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-etrainCard border border-etrainBorder text-xs sm:text-sm font-bold uppercase tracking-wider text-etrainAccent">
+            <span class="w-2 h-2 rounded-full bg-etrainAccent animate-pulse"></span>
+            Plataforma de Entrenamiento Inteligente • Running & Fuerza
+          </div>
+
+          <h1 class="font-brand font-extrabold text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.08] tracking-tight text-white">
+            ENTRENÁ CON <span class="text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent">PRECISIÓN</span>, DATOS REALES Y SEGUIMIENTO PROFESIONAL.
+          </h1>
+
+          <p class="text-lg sm:text-xl text-etrainMuted leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            <strong class="text-white">E-TRAIN</strong> combina entrenamiento presencial en Mar del Plata y modalidad online con una <strong class="text-white">web app instalable (PWA)</strong> que calcula tus ritmos, traduce tus pesos al instante y monitorea tu evolución semana a semana.
+          </p>
+
+          <!-- Botones CTA -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+            <a href="#planes" onclick="switchPricingTab('atletas')" class="w-full sm:w-auto px-7 py-4 rounded-xl bg-etrainPrimary hover:bg-blue-500 text-white font-bold text-base uppercase tracking-wider shadow-lg shadow-etrainPrimary/30 transition-all text-center">
+              🏃‍♂️ Quiero entrenar (Atletas)
+            </a>
+            <a href="#planes" onclick="switchPricingTab('profes')" class="w-full sm:w-auto px-7 py-4 rounded-xl bg-etrainCard hover:bg-slate-700 border border-etrainBorder hover:border-etrainAccent text-white font-bold text-base uppercase tracking-wider transition-all text-center">
+              📋 Soy Entrenador (Licencia)
+            </a>
+          </div>
+
+          <!-- Métricas de confianza rápidas -->
+          <div class="pt-6 border-t border-etrainBorder/70 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
+            <div>
+              <div class="font-brand text-2xl font-extrabold text-white">100%</div>
+              <div class="text-xs uppercase font-bold text-etrainMuted">Ritmos Z1-Z5 Auto</div>
+            </div>
+            <div>
+              <div class="font-brand text-2xl font-extrabold text-etrainAccent">PWA</div>
+              <div class="text-xs uppercase font-bold text-etrainMuted">Instalable sin tienda</div>
+            </div>
+            <div>
+              <div class="font-brand text-2xl font-extrabold text-etrainPrimary">SaaS</div>
+              <div class="text-xs uppercase font-bold text-etrainMuted">Panel Multi-Profe</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Mockup Interactivo de Celular -->
+        <div class="lg:col-span-6 flex justify-center">
+          <div class="w-full max-w-[390px] bg-etrainDark border-[3px] border-etrainBorder rounded-[2rem] p-4 shadow-2xl shadow-black/60 relative">
+            
+            <!-- Notch superior decorativo -->
+            <div class="w-28 h-1.5 bg-etrainBorder rounded-full mx-auto mb-4"></div>
+
+            <!-- Cabecera App Mockup -->
+            <div class="flex items-center justify-between bg-etrainCard px-3.5 py-2.5 rounded-xl border border-etrainBorder mb-3">
+              <div class="flex items-center gap-2">
+                <span class="font-brand text-sm text-etrainPrimary font-extrabold">E-TRAIN</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-etrainAccent/20 text-etrainAccent font-bold uppercase">Demo En Vivo</span>
+              </div>
+              <span class="text-xs font-bold text-etrainMuted">Atleta Demo</span>
+            </div>
+
+            <!-- Tarjeta Objetivo / Próxima Carrera (Idéntica a index.html) -->
+            <div class="bg-gradient-to-br from-etrainCard to-etrainBg border border-etrainBorder border-l-4 border-l-etrainAccent rounded-xl p-3.5 mb-3">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <div class="text-[11px] text-etrainAccent font-bold uppercase tracking-wider">🎯 Objetivo / Próxima Carrera</div>
+                  <div class="text-base font-extrabold text-white leading-tight mt-0.5">21K Mar del Plata</div>
+                  <div class="text-xs text-etrainMuted mt-0.5">📅 Ciclo: 15/10 al 15/11</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-md bg-etrainAccent text-slate-950 font-extrabold text-xs">75%</span>
+              </div>
+              <div class="w-full h-2.5 bg-etrainDark border border-etrainBorder rounded-full overflow-hidden mt-2.5">
+                <div class="h-full bg-gradient-to-r from-etrainPrimary to-etrainAccent rounded-full" style="width: 75%;"></div>
+              </div>
+              <div class="text-[11px] text-etrainMuted text-right mt-1 font-semibold">12 de 16 sesiones completadas</div>
+            </div>
+
+            <!-- Control Interactivo de VAM en vivo -->
+            <div class="bg-etrainCard/90 border border-etrainPrimary/50 rounded-xl p-3.5 mb-3">
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="vamDemoSlider" class="text-xs font-bold uppercase text-etrainPrimary tracking-wider">⚡ Probá tu VAM en vivo:</label>
+                <span id="vamDemoValue" class="text-sm font-extrabold text-etrainAccent bg-etrainDark px-2.5 py-0.5 rounded border border-etrainBorder">15.0 km/h</span>
+              </div>
+              <input type="range" id="vamDemoSlider" min="12" max="18" step="0.5" value="15" oninput="actualizarDemoVam()" class="w-full" />
+              <div class="flex justify-between text-[10px] text-etrainMuted font-bold mt-1">
+                <span>12.0 km/h (Inicial)</span>
+                <span>15.0 km/h</span>
+                <span>18.0 km/h (Avanzado)</span>
+              </div>
+            </div>
+
+            <!-- Bloques de Rutina Calculados Automáticamente -->
+            <div class="space-y-2.5">
+              <!-- Bloque Running con Zonas Z1-Z5 -->
+              <div class="bg-etrainCard border border-etrainBorder rounded-xl p-3">
+                <div class="flex justify-between items-center mb-1.5">
+                  <span class="text-xs font-extrabold text-white">Principal: Fartlek Cambios de Ritmo</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-etrainPrimary/20 text-blue-300 border border-etrainPrimary/40 font-bold">Running</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                  <span class="bg-etrainDark px-2 py-1 rounded border border-etrainBorder text-etrainMuted">
+                    Series: <strong class="text-white">8 x (3' + 1')</strong>
+                  </span>
+                  <span class="bg-etrainDark px-2 py-1 rounded border border-etrainBorder text-etrainMuted">
+                    Carga: <strong id="demoCargaRunning" class="text-etrainAccent">Z2 (5:20 /km) - Z4 (4:24 /km)</strong>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Bloque Fuerza con % 1RM -->
+              <div class="bg-etrainCard border border-etrainBorder rounded-xl p-3">
+                <div class="flex justify-between items-center mb-1.5">
+                  <span class="text-xs font-extrabold text-white">A1: Sentadilla Trasera (1RM: 100 kg)</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold">Fuerza</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                  <span class="bg-etrainDark px-2 py-1 rounded border border-etrainBorder text-etrainMuted">
+                    Series: <strong class="text-white">4 x 6</strong>
+                  </span>
+                  <span class="bg-etrainDark px-2 py-1 rounded border border-etrainBorder text-etrainMuted">
+                    Carga: <strong class="text-white">65% 1RM <span class="text-etrainAccent">(65.0 kg)</span> / 75% 1RM <span class="text-etrainAccent">(75.0 kg)</span></strong>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Mini Tabla Zonas Z1-Z5 en vivo -->
+              <div class="bg-etrainCard border border-etrainBorder rounded-xl p-2.5">
+                <div class="text-[10px] uppercase font-bold text-etrainMuted mb-1.5 text-center">Tus Ritmos Z1 a Z5 (Recalculados al instante)</div>
+                <div class="grid grid-cols-5 gap-1 text-center" id="demoZonasGrid">
+                  <!-- Se llena dinámicamente por JS -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. SELECTOR INTERACTIVO DE AUDIENCIA (ATLETAS vs ENTRENADORES SaaS)   -->
+  <!-- ===================================================================== -->
+  <section id="audiencia" class="py-16 lg:py-24 bg-etrainDark/60 border-y border-etrainBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-etrainAccent">Ecosistema Completo</span>
+        <h2 class="font-brand text-3xl sm:text-4xl font-extrabold text-white mt-2">
+          DISEÑADA PARA QUIEN ENTRENA Y PARA QUIEN PLANIFICA
+        </h2>
+        <p class="text-etrainMuted text-lg mt-3">
+          Elegí tu perfil y descubrí todas las herramientas reales incluidas en la última versión de E-TRAIN.
         </p>
-        <div class="hero-actions">
-          <a href="https://app.etrain.com.ar" class="btn btn-primary" target="_blank" rel="noopener">Ingresar a la App</a>
-          <a href="#contacto" class="btn btn-secondary">Consultar por planes</a>
+      </div>
+
+      <!-- Tabs Grandes -->
+      <div class="flex justify-center mb-12">
+        <div class="inline-flex p-1.5 rounded-2xl bg-etrainCard border border-etrainBorder w-full max-w-lg">
+          <button id="btnTabAtletas" onclick="switchAudienceTab('atletas')" class="flex-1 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base uppercase tracking-wider bg-etrainPrimary text-white shadow-md transition-all">
+            🏃‍♂️ Para Atletas
+          </button>
+          <button id="btnTabEntrenadores" onclick="switchAudienceTab('entrenadores')" class="flex-1 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base uppercase tracking-wider text-etrainMuted hover:text-white transition-all">
+            📋 Para Entrenadores (SaaS)
+          </button>
         </div>
       </div>
-    </section>
 
-    <section id="modalidades">
-      <div class="container">
-        <h2>Modalidades de entrenamiento</h2>
-        <p class="section-subtitle">
-          Adaptamos cargas, ritmos y objetivos según tu nivel, disponibilidad y agenda.
+      <!-- CONTENIDO PESTAÑA: ATLETAS -->
+      <div id="panelAtletas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 fade-in">
+        
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainAccent/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainAccent/15 border border-etrainAccent/40 flex items-center justify-center text-2xl mb-4">⚡</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Cargas y Zonas Automáticas</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Olvidate de sacar cuentas antes de entrenar. La app calcula múltiples <strong class="text-white">% 1RM en kilos</strong>, <strong class="text-white">% VAM</strong> y traduce zonas <strong class="text-white">Z1 a Z5</strong> a tu ritmo exacto en min/km al instante.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainPrimary/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainPrimary/15 border border-etrainPrimary/40 flex items-center justify-center text-2xl mb-4">📊</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Gráfico de Triple Capa</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Visualizá semana a semana tu <strong class="text-white">Volumen Planificado</strong> vs. <strong class="text-white">Real Completado</strong> (en km, min o series) junto a tu curva de esfuerzo <strong class="text-etrainWarn">RPE (1-10)</strong>.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainAccent/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainAccent/15 border border-etrainAccent/40 flex items-center justify-center text-2xl mb-4">🎯</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Objetivo y Barra de Progreso</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Seguí tu nivel de cumplimiento hacia tu próxima carrera o bloque de entrenamiento, con reinicio automático por mes calendario o por ciclo personalizado.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainPrimary/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainPrimary/15 border border-etrainPrimary/40 flex items-center justify-center text-2xl mb-4">📈</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Tests, PBs y Evolución</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Registrá tus tests de <strong class="text-white">5 Minutos (VAM)</strong>, <strong class="text-white">Cooper (VO2máx)</strong>, marcas de <strong class="text-white">1RM</strong> y récords personales desde 100m hasta 42K con curvas históricas.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainAccent/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainAccent/15 border border-etrainAccent/40 flex items-center justify-center text-2xl mb-4">🎥</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Calendario, Videos y Ficha</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Alterná entre vista lista o calendario mensual, accedé a la <strong class="text-white">videoteca técnica</strong> directo desde cada ejercicio y mantené al día tu ficha médica y PIN personal.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainPrimary/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainPrimary/15 border border-etrainPrimary/40 flex items-center justify-center text-2xl mb-4">📲</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">App PWA + Contacto Directo</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Se instala en tu pantalla de inicio en segundos sin ocupar espacio de almacenamiento y te conecta directo por <strong class="text-white">WhatsApp e Instagram</strong> con tu entrenador.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- CONTENIDO PESTAÑA: ENTRENADORES (SaaS) -->
+      <div id="panelEntrenadores" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 fade-in">
+        
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainAccent/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainAccent/15 border border-etrainAccent/40 flex items-center justify-center text-2xl mb-4">🏢</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Arquitectura Multi-Entrenador</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Base de datos 100% independiente y privada para tu equipo. Gestionás todo desde tu <strong class="text-white">Panel Profe</strong> sin tener que tocar hojas de cálculo ni arriesgar fórmulas.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainPrimary/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainPrimary/15 border border-etrainPrimary/40 flex items-center justify-center text-2xl mb-4">⚡</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Planificación Grupal y Plantillas</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Filtrá por <strong class="text-white">Club y Grupo</strong>, asigná rutinas a varios atletas y múltiples fechas en un clic, usá asistentes rápidos y guardá tus propias plantillas reutilizables.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainAccent/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainAccent/15 border border-etrainAccent/40 flex items-center justify-center text-2xl mb-4">🔒</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Envío Rápido por WhatsApp</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Enviá cualquier sesión armada en formato limpio directo al chat del atleta. Es una función <strong class="text-white">exclusiva del Panel Profe</strong> para proteger tu metodología y evitar copias.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainPrimary/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainPrimary/15 border border-etrainPrimary/40 flex items-center justify-center text-2xl mb-4">💳</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Cuotas y Planillas de Seguro</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Controlá pagos al día, por vencer o vencidos con <strong class="text-white">bloqueo automático</strong> de rutinas por mora. Exportá listas de buena fe con DNI y teléfono en un clic.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainAccent/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainAccent/15 border border-etrainAccent/40 flex items-center justify-center text-2xl mb-4">📄</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Reportes WhatsApp y PDF</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Generá reportes profesionales de evolución con VAM, carga semanal, últimos tests y <strong class="text-white">gráfico de Triple Capa incrustado</strong> listos para mandar o imprimir.
+          </p>
+        </div>
+
+        <div class="bg-etrainCard border border-etrainBorder hover:border-etrainPrimary/60 rounded-2xl p-6 transition-all">
+          <div class="w-12 h-12 rounded-xl bg-etrainPrimary/15 border border-etrainPrimary/40 flex items-center justify-center text-2xl mb-4">📱</div>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Tu Propio Contacto en la App</h3>
+          <p class="text-etrainMuted text-base leading-relaxed">
+            Configurá tu número de <strong class="text-white">WhatsApp e Instagram</strong> directo desde tu panel para que los botones de contacto de tus atletas apunten siempre a vos.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. SECCIÓN VISUALIZACIÓN DE DATOS (GRÁFICO TRIPLE CAPA CHART.JS)      -->
+  <!-- ===================================================================== -->
+  <section id="triple-capa" class="py-16 lg:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Explicación -->
+        <div class="lg:col-span-5 space-y-5">
+          <span class="text-xs font-bold uppercase tracking-widest text-etrainPrimary">Monitoreo Científico</span>
+          <h2 class="font-brand text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            CONTROL DE CARGA DE <span class="text-etrainAccent">TRIPLE CAPA</span>
+          </h2>
+          <p class="text-etrainMuted text-lg leading-relaxed">
+            No entrenes a ciegas. Tanto el atleta como el entrenador visualizan en un solo gráfico cómo responde el cuerpo a la planificación semanal, evitando lesiones por sobreentrenamiento.
+          </p>
+
+          <ul class="space-y-3 pt-2">
+            <li class="flex items-start gap-3">
+              <span class="w-3.5 h-3.5 rounded bg-etrainPrimary mt-1.5 flex-shrink-0"></span>
+              <span class="text-etrainText"><strong>Planificado (km):</strong> El volumen exacto diseñado para cada microciclo.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="w-3.5 h-3.5 rounded bg-etrainAccent mt-1.5 flex-shrink-0"></span>
+              <span class="text-etrainText"><strong>Real Completado (km):</strong> Lo que efectivamente corriste o entrenaste.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="w-3.5 h-3.5 rounded-full bg-etrainWarn mt-1.5 flex-shrink-0"></span>
+              <span class="text-etrainText"><strong>RPE Promedio (1-10):</strong> Tu percepción subjetiva del esfuerzo para ajustar cargas a tiempo.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Tarjeta del Gráfico Interactivo -->
+        <div class="lg:col-span-7">
+          <div class="bg-etrainCard border border-etrainBorder rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-etrainBorder pb-3 mb-4">
+              <h3 class="font-brand text-base sm:text-lg text-white uppercase">📊 Planificado vs. Real vs. RPE</h3>
+              <span class="text-xs px-2.5 py-1 rounded-md bg-etrainDark border border-etrainBorder text-etrainMuted font-bold">
+                👆 Tocá una barra para inspeccionar
+              </span>
+            </div>
+
+            <!-- Resumen dinámico al tocar una barra -->
+            <div id="resumenTripleCapaDemo" class="bg-etrainPrimary/10 border-l-4 border-etrainPrimary rounded-r-lg px-3.5 py-2.5 text-sm text-etrainText mb-4">
+              📌 <strong>Semanal (Sem 24/11):</strong> Planificado: <strong>48 km</strong> | Real Completado: <strong class="text-etrainAccent">46.5 km</strong> | RPE Promedio: <strong class="text-etrainWarn">7.4/10</strong>
+            </div>
+
+            <div class="relative h-[280px] sm:h-[310px] w-full">
+              <canvas id="landingTripleChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. SECCIÓN DE PLANES (SWITCH ATLETAS / LICENCIA PROFES)               -->
+  <!-- ===================================================================== -->
+  <section id="planes" class="py-16 lg:py-24 bg-etrainDark/60 border-y border-etrainBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-etrainAccent">Elegí tu modalidad</span>
+        <h2 class="font-brand text-3xl sm:text-4xl font-extrabold text-white mt-2">
+          PLANES A TU MEDIDA
+        </h2>
+        <p class="text-etrainMuted text-lg mt-3">
+          Modalidad presencial en Mar del Plata, entrenamiento 100% online o licencia completa para tu equipo de entrenamiento.
         </p>
-        <div class="grid">
-          <article class="card">
-            <h3>Running y Atletismo</h3>
-            <p>Trabajo de base aeróbica, ritmos, series y preparación para pruebas de calle o pista.</p>
-            <ul>
-              <li>Seguimiento semanal y control de marcas</li>
-              <li>Práctica presencial en Oxígeno 4 y espacios al aire libre</li>
-              <li>Acompañamiento para objetivos de distancia</li>
+      </div>
+
+      <!-- Switch de Planes -->
+      <div class="flex justify-center mb-12">
+        <div class="inline-flex p-1.5 rounded-2xl bg-etrainCard border border-etrainBorder w-full max-w-md">
+          <button id="btnPlanAtletas" onclick="switchPricingTab('atletas')" class="flex-1 py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider bg-etrainAccent text-slate-950 shadow-md transition-all">
+            🏃‍♂️ Planes Atletas
+          </button>
+          <button id="btnPlanProfes" onclick="switchPricingTab('profes')" class="flex-1 py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider text-etrainMuted hover:text-white transition-all">
+            📋 Licencia Profes
+          </button>
+        </div>
+      </div>
+
+      <!-- PLANES ATLETAS -->
+      <div id="gridPlanesAtletas" class="grid grid-cols-1 md:grid-cols-3 gap-6 fade-in">
+        
+        <!-- E-RUN -->
+        <div class="bg-etrainCard border border-etrainBorder rounded-2xl p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <span class="px-3 py-1 rounded-md bg-etrainPrimary/20 text-blue-300 text-xs font-bold uppercase">Running</span>
+              <span class="text-xs text-etrainMuted font-bold uppercase">Presencial / Online</span>
+            </div>
+            <h3 class="font-brand text-2xl font-extrabold text-white">E-RUN</h3>
+            <p class="text-etrainMuted text-sm mt-2 mb-6">Planificación específica de calle, pista o trail con zonas calculadas por tu VAM.</p>
+            <ul class="space-y-3 text-sm text-etrainText mb-8">
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Acceso completo a la App E-TRAIN</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Ritmos Z1 a Z5 y % VAM automáticos</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Tests VAM / Cooper y tabla de PBs</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Seguimiento de volumen y RPE</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Contacto directo por WhatsApp</li>
             </ul>
-          </article>
+          </div>
+          <a href="https://wa.me/5492235847120?text=Hola%20Profe%20Eloy!%20Quiero%20consultar%20por%20el%20plan%20E-RUN%20(Running)%20en%20E-TRAIN." target="_blank" rel="noopener noreferrer" class="w-full text-center py-3.5 rounded-xl bg-etrainDark hover:bg-etrainPrimary border border-etrainPrimary text-white font-bold text-sm uppercase tracking-wider transition-all">
+            💬 Consultar Plan E-RUN
+          </a>
+        </div>
 
-          <article class="card">
-            <h3>Fuerza y Acondicionamiento</h3>
-            <p>Entrenamiento de fuerza aplicado al rendimiento deportivo, prevención de lesiones y salud.</p>
-            <ul>
-              <li>Rutinas organizadas con progresión de cargas</li>
-              <li>Sesiones presenciales y planificaciones guiadas</li>
-              <li>Registro de percepción del esfuerzo (RPE)</li>
+        <!-- E-TRAIN INTEGRAL (DESTACADO) -->
+        <div class="bg-gradient-to-b from-etrainCard to-etrainBg border-2 border-etrainAccent rounded-2xl p-7 flex flex-col justify-between relative shadow-2xl shadow-etrainAccent/10 md:-translate-y-2">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-etrainAccent text-slate-950 text-xs font-extrabold uppercase tracking-wider">
+            ⭐ Más Elegido
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-3 mt-1">
+              <span class="px-3 py-1 rounded-md bg-etrainAccent/20 text-etrainAccent text-xs font-bold uppercase">Running + Fuerza</span>
+              <span class="text-xs text-etrainMuted font-bold uppercase">MDQ / Online</span>
+            </div>
+            <h3 class="font-brand text-2xl font-extrabold text-white">E-TRAIN INTEGRAL</h3>
+            <p class="text-etrainMuted text-sm mt-2 mb-6">La combinación perfecta para correr más rápido, ganar fuerza estructural y prevenir lesiones.</p>
+            <ul class="space-y-3 text-sm text-etrainText mb-8">
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Planificación completa Running + Fuerza</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Cálculo automático de Zonas Z1-Z5 y % 1RM</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Videoteca técnica integrada en cada bloque</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Gráfico Triple Capa y reportes de evolución</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Presencial en Mar del Plata u Online</li>
             </ul>
-          </article>
+          </div>
+          <a href="https://wa.me/5492235847120?text=Hola%20Profe%20Eloy!%20Quiero%20empezar%20con%20el%20plan%20E-TRAIN%20INTEGRAL%20(Running%20%2B%20Fuerza)." target="_blank" rel="noopener noreferrer" class="w-full text-center py-3.5 rounded-xl bg-etrainAccent hover:bg-emerald-400 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-etrainAccent/25 transition-all">
+            🚀 Empezar E-TRAIN Integral
+          </a>
+        </div>
 
-          <article class="card">
-            <h3>Modalidad Online</h3>
-            <p>Ideal si entrenás desde otra ciudad o necesitás flexibilidad horaria con seguimiento remoto.</p>
-            <ul>
-              <li>Planificación personalizada en la plataforma E-TRAIN</li>
-              <li>Revisión de avances y ajustes periódicos</li>
-              <li>Comunicación directa con el entrenador</li>
+        <!-- E-FORCE -->
+        <div class="bg-etrainCard border border-etrainBorder rounded-2xl p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <span class="px-3 py-1 rounded-md bg-purple-500/20 text-purple-300 text-xs font-bold uppercase">Fuerza / Gym</span>
+              <span class="text-xs text-etrainMuted font-bold uppercase">Presencial / Online</span>
+            </div>
+            <h3 class="font-brand text-2xl font-extrabold text-white">E-FORCE</h3>
+            <p class="text-etrainMuted text-sm mt-2 mb-6">Entrenamiento de fuerza inteligente basado en porcentajes reales de 1RM y técnica cuidada.</p>
+            <ul class="space-y-3 text-sm text-etrainText mb-8">
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Acceso completo a la App E-TRAIN</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Calculadora 1RM (Brzycki) y cargas en kg</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Videoteca técnica en cada ejercicio</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Control de series, pausas y RPE</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Contacto directo por WhatsApp</li>
             </ul>
-          </article>
+          </div>
+          <a href="https://wa.me/5492235847120?text=Hola%20Profe%20Eloy!%20Quiero%20consultar%20por%20el%20plan%20E-FORCE%20(Fuerza)%20en%20E-TRAIN." target="_blank" rel="noopener noreferrer" class="w-full text-center py-3.5 rounded-xl bg-etrainDark hover:bg-etrainPrimary border border-etrainPrimary text-white font-bold text-sm uppercase tracking-wider transition-all">
+            💬 Consultar Plan E-FORCE
+          </a>
+        </div>
+
+      </div>
+
+      <!-- PLANES LICENCIA PROFES (SaaS) -->
+      <div id="gridPlanesProfes" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6 fade-in">
+        
+        <!-- INICIAL -->
+        <div class="bg-etrainCard border border-etrainBorder rounded-2xl p-7 flex flex-col justify-between">
+          <div>
+            <span class="px-3 py-1 rounded-md bg-etrainPrimary/20 text-blue-300 text-xs font-bold uppercase">Hasta 20 Atletas</span>
+            <h3 class="font-brand text-2xl font-extrabold text-white mt-3">LICENCIA INICIAL</h3>
+            <p class="text-etrainMuted text-sm mt-2 mb-6">Ideal para entrenadores independientes que quieren profesionalizar su servicio.</p>
+            <ul class="space-y-3 text-sm text-etrainText mb-8">
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Base de datos privada e independiente</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Panel Profe + App PWA para tus alumnos</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Tu propio WhatsApp e Instagram en la app</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Envío de rutinas por WhatsApp y reportes PDF</li>
+            </ul>
+          </div>
+          <a href="https://wa.me/5492235847120?text=Hola%20Eloy!%20Soy%20entrenador%20y%20quiero%20solicitar%20una%20demo%20de%20la%20Licencia%20INICIAL%20de%20E-TRAIN." target="_blank" rel="noopener noreferrer" class="w-full text-center py-3.5 rounded-xl bg-etrainDark hover:bg-etrainPrimary border border-etrainPrimary text-white font-bold text-sm uppercase tracking-wider transition-all">
+            📲 Solicitar Demo Inicial
+          </a>
+        </div>
+
+        <!-- PRO -->
+        <div class="bg-gradient-to-b from-etrainCard to-etrainBg border-2 border-etrainPrimary rounded-2xl p-7 flex flex-col justify-between relative shadow-2xl shadow-etrainPrimary/15 md:-translate-y-2">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-etrainPrimary text-white text-xs font-extrabold uppercase tracking-wider">
+            🔥 Recomendado
+          </div>
+          <div>
+            <span class="px-3 py-1 rounded-md bg-etrainAccent/20 text-etrainAccent text-xs font-bold uppercase mt-1 inline-block">Hasta 60 Atletas</span>
+            <h3 class="font-brand text-2xl font-extrabold text-white mt-3">LICENCIA PRO</h3>
+            <p class="text-etrainMuted text-sm mt-2 mb-6">Pensada para grupos de running activos, entrenadores online y estudios de fuerza.</p>
+            <ul class="space-y-3 text-sm text-etrainText mb-8">
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Todo lo de la Licencia Inicial</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Asignación grupal por Club y Subgrupo</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Control de cuotas con bloqueo automático</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Exportación de planillas con DNI (Seguros)</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Actualizaciones automáticas incluidas</li>
+            </ul>
+          </div>
+          <a href="https://wa.me/5492235847120?text=Hola%20Eloy!%20Soy%20entrenador%20y%20quiero%20solicitar%20una%20demo%20de%20la%20Licencia%20PRO%20de%20E-TRAIN." target="_blank" rel="noopener noreferrer" class="w-full text-center py-3.5 rounded-xl bg-etrainPrimary hover:bg-blue-500 text-white font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-etrainPrimary/25 transition-all">
+            🚀 Solicitar Demo Pro
+          </a>
+        </div>
+
+        <!-- CLUB / EQUIPO -->
+        <div class="bg-etrainCard border border-etrainBorder rounded-2xl p-7 flex flex-col justify-between">
+          <div>
+            <span class="px-3 py-1 rounded-md bg-etrainWarn/20 text-etrainWarn text-xs font-bold uppercase">Atletas Ilimitados</span>
+            <h3 class="font-brand text-2xl font-extrabold text-white mt-3">CLUB / EQUIPO</h3>
+            <p class="text-etrainMuted text-sm mt-2 mb-6">Para clubes deportivos, running teams grandes o centros de entrenamiento.</p>
+            <ul class="space-y-3 text-sm text-etrainText mb-8">
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Atletas activos ilimitados</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Gestión de ciclos y objetivos en lote</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Videoteca propia ilimitada</li>
+              <li class="flex items-center gap-2"><span class="text-etrainAccent">✔</span> Soporte prioritario y puesta en marcha</li>
+            </ul>
+          </div>
+          <a href="https://wa.me/5492235847120?text=Hola%20Eloy!%20Quiero%20consultar%20por%20la%20Licencia%20CLUB%20%2F%20EQUIPO%20de%20E-TRAIN." target="_blank" rel="noopener noreferrer" class="w-full text-center py-3.5 rounded-xl bg-etrainDark hover:bg-etrainPrimary border border-etrainPrimary text-white font-bold text-sm uppercase tracking-wider transition-all">
+            💬 Consultar Plan Club
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. PREGUNTAS FRECUENTES (FAQ ACORDEÓN)                                -->
+  <!-- ===================================================================== -->
+  <section id="faq" class="py-16 lg:py-24">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-etrainPrimary">Dudas Comunes</span>
+        <h2 class="font-brand text-3xl sm:text-4xl font-extrabold text-white mt-2">
+          PREGUNTAS FRECUENTES
+        </h2>
+      </div>
+
+      <div class="space-y-4">
+        <details class="group bg-etrainCard border border-etrainBorder rounded-xl p-5 cursor-pointer" open>
+          <summary class="flex justify-between items-center font-bold text-lg text-white list-none">
+            <span>📲 ¿Necesito descargarla de la Play Store o App Store?</span>
+            <span class="text-etrainAccent group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="text-etrainMuted mt-3 leading-relaxed">
+            No hace falta. <strong class="text-white">E-TRAIN</strong> es una aplicación web progresiva (PWA): ingresás desde el navegador de tu celular, tocás el botón <em>"Instalar"</em> y te queda el ícono en tu pantalla de inicio igual que una app tradicional, pero sin ocupar memoria y siempre actualizada.
+          </p>
+        </details>
+
+        <details class="group bg-etrainCard border border-etrainBorder rounded-xl p-5 cursor-pointer">
+          <summary class="flex justify-between items-center font-bold text-lg text-white list-none">
+            <span>🏃‍♂️ ¿Sirve si recién empiezo a correr o a entrenar fuerza?</span>
+            <span class="text-etrainAccent group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="text-etrainMuted mt-3 leading-relaxed">
+            ¡Sí, totalmente! La planificación se adapta 100% a tu nivel actual. Si sos alumno nuevo, no te exigimos marcas previas: arrancamos progresivamente y, cuando estés listo, hacemos una evaluación simple para individualizar tus ritmos y cargas.
+          </p>
+        </details>
+
+        <details class="group bg-etrainCard border border-etrainBorder rounded-xl p-5 cursor-pointer">
+          <summary class="flex justify-between items-center font-bold text-lg text-white list-none">
+            <span>⚡ ¿Cómo se calculan mis ritmos y pesos automáticamente?</span>
+            <span class="text-etrainAccent group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="text-etrainMuted mt-3 leading-relaxed">
+            A partir de tu <strong class="text-white">VAM</strong> (obtenida con un Test de 5 minutos) y tus marcas de <strong class="text-white">1RM</strong> en fuerza, la app traduce automáticamente cualquier indicación de tu rutina (como <em>Z2-Z3</em>, <em>85% VAM</em> o <em>75% 1RM</em>) al ritmo exacto en min/km y a los kilos que tenés que cargar.
+          </p>
+        </details>
+
+        <details class="group bg-etrainCard border border-etrainBorder rounded-xl p-5 cursor-pointer">
+          <summary class="flex justify-between items-center font-bold text-lg text-white list-none">
+            <span>📋 ¿Cómo funciona la licencia para otros entrenadores?</span>
+            <span class="text-etrainAccent group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="text-etrainMuted mt-3 leading-relaxed">
+            Cada entrenador recibe su propio acceso al <strong class="text-white">Panel Profe</strong> conectado a una base de datos independiente y privada. Podés cargar tus alumnos, tu videoteca, tus plantillas y configurar tu propio WhatsApp e Instagram para que tus atletas se comuniquen directo con vos.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 7. FOOTER COMERCIAL PROFESIONAL                                       -->
+  <!-- ===================================================================== -->
+  <footer id="contacto" class="bg-etrainDark border-t border-etrainBorder pt-14 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Banner CTA final -->
+      <div class="bg-gradient-to-r from-etrainCard to-etrainBg border border-etrainAccent/40 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 mb-12">
+        <div class="text-center md:text-left">
+          <h3 class="font-brand text-2xl sm:text-3xl font-extrabold text-white">¿LISTO PARA DAR EL SALTO EN TU ENTRENAMIENTO?</h3>
+          <p class="text-etrainMuted text-base mt-1">Escribime directo y armamos tu plan o coordinamos una demo para tu equipo.</p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="https://wa.me/5492235847120?text=Hola%20Profe!%20Quiero%20info%20sobre%20E-TRAIN" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl bg-etrainAccent hover:bg-emerald-400 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-etrainAccent/20 transition-all">
+            💬 Escribir por WhatsApp
+          </a>
+          <a href="https://instagram.com/soyelprofeloy" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl bg-etrainCard hover:bg-slate-700 border border-etrainBorder text-white font-bold text-sm uppercase tracking-wider transition-all">
+            📸 @soyelprofeloy
+          </a>
         </div>
       </div>
-    </section>
 
-    <section id="app">
-      <div class="container">
-        <h2>Tu entrenamiento en la app E-TRAIN</h2>
-        <p class="section-subtitle">
-          Accedé a tus sesiones diarias y semanales, cargá tus registros y consultá tus marcas desde el celular.
-        </p>
-        <div class="hero-actions">
-          <a href="https://app.etrain.com.ar" class="btn btn-primary" target="_blank" rel="noopener">Ir a app.etrain.com.ar</a>
-          <a href="https://app.etrain.com.ar/profe.html" class="btn btn-secondary" target="_blank" rel="noopener">Acceso Profes</a>
+      <!-- Datos del Footer -->
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 border-t border-etrainBorder pt-8 text-sm text-etrainMuted">
+        <div class="flex items-center gap-2">
+          <span class="font-brand font-extrabold text-lg text-white">E-<span class="text-etrainAccent">TRAIN</span></span>
+          <span>•</span>
+          <span>Profe Eloy</span>
+        </div>
+        <div class="text-center">
+          📍 Mar del Plata, Buenos Aires, Argentina • Modalidad Presencial & Online
+        </div>
+        <div>
+          © <span id="anioActual">2026</span> E-TRAIN. Todos los derechos reservados.
         </div>
       </div>
-    </section>
-
-    <section id="contacto">
-      <div class="container">
-        <h2>Empezá a entrenar</h2>
-        <p class="section-subtitle">
-          Escribinos para conocer cupos disponibles, aranceles y cómo sumarte al grupo o plan online.
-        </p>
-        <div class="hero-actions">
-          <a href="https://wa.me/5492235847120" class="btn btn-primary" target="_blank" rel="noopener">Consultar por WhatsApp</a>
-          <a href="https://instagram.com/soyelprofeloy" class="btn btn-secondary" target="_blank" rel="noopener">@soyelprofeloy</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <div>© 2026 E-TRAIN | Profe Eloy — Mar del Plata, Argentina.</div>
-      <div>etrain.com.ar</div>
     </div>
   </footer>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS INTERACTIVOS (DEMO VAM EN VIVO + TABS + CHART.JS TRIPLE CAPA) -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Menú móvil
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    // 2. Utilidad: Convertir km/h a ritmo min/km (idéntica a index.html)
+    function kmhToPace(kmh) {
+      if (!kmh || kmh <= 0) return "-:--";
+      const totalMin = 60 / kmh;
+      const min = Math.floor(totalMin);
+      const sec = Math.round((totalMin - min) * 60);
+      return sec === 60 ? `${min + 1}:00 /km` : `${min}:${sec < 10 ? "0" : ""}${sec} /km`;
+    }
+
+    // 3. Simulador interactivo de VAM en el Hero Mockup
+    function actualizarDemoVam() {
+      const slider = document.getElementById('vamDemoSlider');
+      const vam = parseFloat(slider.value) || 15.0;
+      document.getElementById('vamDemoValue').textContent = `${vam.toFixed(1)} km/h`;
+
+      const zonas = [
+        { k: 'Z1', p: 0.65, col: 'text-slate-300' },
+        { k: 'Z2', p: 0.75, col: 'text-blue-300' },
+        { k: 'Z3', p: 0.84, col: 'text-etrainAccent' },
+        { k: 'Z4', p: 0.91, col: 'text-etrainWarn' },
+        { k: 'Z5', p: 1.00, col: 'text-red-400' }
+      ];
+
+      // Actualizar texto del bloque Fartlek (Z2 - Z4)
+      const paceZ2 = kmhToPace(vam * 0.75);
+      const paceZ4 = kmhToPace(vam * 0.91);
+      document.getElementById('demoCargaRunning').textContent = `Z2 (${paceZ2}) - Z4 (${paceZ4})`;
+
+      // Actualizar mini grilla Z1-Z5
+      const grid = document.getElementById('demoZonasGrid');
+      grid.innerHTML = zonas.map(z => {
+        const pace = kmhToPace(vam * z.p).replace(' /km', '');
+        return `
+          <div class="bg-etrainDark rounded-lg p-1.5 border border-etrainBorder">
+            <div class="text-[10px] font-extrabold ${z.col}">${z.k}</div>
+            <div class="text-[11px] font-bold text-white mt-0.5">${pace}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 4. Switch Audiencia (Atletas vs Entrenadores SaaS)
+    function switchAudienceTab(tab) {
+      const btnAtletas = document.getElementById('btnTabAtletas');
+      const btnEntrenadores = document.getElementById('btnTabEntrenadores');
+      const panelAtletas = document.getElementById('panelAtletas');
+      const panelEntrenadores = document.getElementById('panelEntrenadores');
+
+      if (tab === 'atletas') {
+        btnAtletas.className = "flex-1 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base uppercase tracking-wider bg-etrainPrimary text-white shadow-md transition-all";
+        btnEntrenadores.className = "flex-1 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base uppercase tracking-wider text-etrainMuted hover:text-white transition-all";
+        panelAtletas.classList.remove('hidden');
+        panelEntrenadores.classList.add('hidden');
+      } else {
+        btnEntrenadores.className = "flex-1 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base uppercase tracking-wider bg-etrainPrimary text-white shadow-md transition-all";
+        btnAtletas.className = "flex-1 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base uppercase tracking-wider text-etrainMuted hover:text-white transition-all";
+        panelEntrenadores.classList.remove('hidden');
+        panelAtletas.classList.add('hidden');
+      }
+    }
+
+    // 5. Switch Planes (Atletas vs Licencia Profes)
+    function switchPricingTab(tab) {
+      const btnAtletas = document.getElementById('btnPlanAtletas');
+      const btnProfes = document.getElementById('btnPlanProfes');
+      const gridAtletas = document.getElementById('gridPlanesAtletas');
+      const gridProfes = document.getElementById('gridPlanesProfes');
+
+      if (tab === 'atletas') {
+        btnAtletas.className = "flex-1 py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider bg-etrainAccent text-slate-950 shadow-md transition-all";
+        btnProfes.className = "flex-1 py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider text-etrainMuted hover:text-white transition-all";
+        gridAtletas.classList.remove('hidden');
+        gridProfes.classList.add('hidden');
+      } else {
+        btnProfes.className = "flex-1 py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider bg-etrainPrimary text-white shadow-md transition-all";
+        btnAtletas.className = "flex-1 py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider text-etrainMuted hover:text-white transition-all";
+        gridProfes.classList.remove('hidden');
+        gridAtletas.classList.add('hidden');
+      }
+    }
+
+    // 6. Gráfico Real de Triple Capa con Chart.js
+    function initTripleLayerChart() {
+      const ctx = document.getElementById('landingTripleChart');
+      if (!ctx) return;
+
+      const semanas = [
+        { label: 'Sem 20/10', plan: 34, real: 32.5, rpe: 6.2 },
+        { label: 'Sem 27/10', plan: 38, real: 38.0, rpe: 6.8 },
+        { label: 'Sem 03/11', plan: 42, real: 40.5, rpe: 7.5 },
+        { label: 'Sem 10/11', plan: 32, real: 32.0, rpe: 5.5 }, // Descarga
+        { label: 'Sem 17/11', plan: 45, real: 44.2, rpe: 7.2 },
+        { label: 'Sem 24/11', plan: 48, real: 46.5, rpe: 7.4 }
+      ];
+
+      const actualizarResumen = (sem) => {
+        const box = document.getElementById('resumenTripleCapaDemo');
+        if (!box || !sem) return;
+        box.innerHTML = `📌 <strong>Semanal (${sem.label}):</strong> Planificado: <strong>${sem.plan} km</strong> | Real Completado: <strong class="text-etrainAccent">${sem.real} km</strong> | RPE Promedio: <strong class="text-etrainWarn">${sem.rpe}/10</strong>`;
+      };
+
+      new Chart(ctx.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: semanas.map(s => s.label),
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Planificado (km)',
+              data: semanas.map(s => s.plan),
+              backgroundColor: 'rgba(59, 130, 246, 0.65)',
+              borderColor: '#3b82f6',
+              borderWidth: 2,
+              borderRadius: 6,
+              yAxisID: 'y',
+              order: 3
+            },
+            {
+              type: 'bar',
+              label: 'Real Completado (km)',
+              data: semanas.map(s => s.real),
+              backgroundColor: 'rgba(16, 185, 129, 0.75)',
+              borderColor: '#10b981',
+              borderWidth: 2,
+              borderRadius: 6,
+              yAxisID: 'y',
+              order: 2
+            },
+            {
+              type: 'line',
+              label: 'RPE Promedio (1-10)',
+              data: semanas.map(s => s.rpe),
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.2)',
+              borderWidth: 3,
+              pointBackgroundColor: '#f59e0b',
+              pointBorderColor: '#ffffff',
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              tension: 0.3,
+              yAxisID: 'y1',
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (evt, activeEls) => {
+            if (activeEls && activeEls.length > 0) {
+              const idx = activeEls[0].index;
+              if (semanas[idx]) actualizarResumen(semanas[idx]);
+            }
+          },
+          plugins: {
+            legend: {
+              labels: { color: '#f8fafc', font: { family: 'Barlow Semi Condensed', size: 12, weight: '700' } }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              titleColor: '#3b82f6',
+              bodyColor: '#f8fafc',
+              borderColor: '#334155',
+              borderWidth: 1,
+              padding: 10
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', font: { weight: '600' } },
+              grid: { color: 'rgba(51, 65, 85, 0.4)' }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(51, 65, 85, 0.4)' },
+              title: { display: true, text: 'Volumen (km)', color: '#3b82f6', font: { size: 11, weight: '700' } }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 10,
+              ticks: { color: '#f59e0b', stepSize: 2 },
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'RPE (1-10)', color: '#f59e0b', font: { size: 11, weight: '700' } }
+            }
+          }
+        }
+      });
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      actualizarDemoVam();
+      initTripleLayerChart();
+      const anioEl = document.getElementById('anioActual');
+      if (anioEl) anioEl.textContent = new Date().getFullYear();
+    });
+  </script>
 </body>
 </html>
