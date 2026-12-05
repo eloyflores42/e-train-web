@@ -4,8 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>E-TRAIN | Plataforma de Entrenamiento Inteligente • Running & Fuerza</title>
-  <meta name="description" content="Entrenamiento inteligente de Running y Fuerza enfocado en salud, prevención de lesiones y rendimiento junto al Club Oxígeno 4. Modalidad Online o Combinada en Mar del Plata (Parque Primavesi, Pista y Zona Sur) con app PWA y Licencia B2B." />
+  <meta name="description" content="Entrenamiento inteligente de Running y Fuerza enfocado en salud, prevención de lesiones y rendimiento junto al Club Oxígeno 4. Modalidad Presencial u Online en Mar del Plata (Parque Primavesi, Pista y Zona Sur) con app PWA y Licencia B2B." />
   <link rel="icon" type="image/png" href="./logo.png" />
+
+  <!-- SEO Técnico: Datos Estructurados JSON-LD -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["SportsActivityLocation", "Organization"],
+      "name": "E-TRAIN",
+      "alternateName": ["ETRAIN", "Oxígeno 4", "Profe Eloy Flores"],
+      "url": "https://etrain.com.ar",
+      "description": "Plataforma de entrenamiento inteligente de Running y Fuerza (PWA) y entrenamientos presenciales junto al Club Oxígeno 4 en Mar del Plata.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Mar del Plata",
+        "addressRegion": "Buenos Aires",
+        "addressCountry": "AR"
+      },
+      "sameAs": [
+        "https://www.instagram.com/soyelprofeloy",
+        "https://wa.me/5492235847120"
+      ]
+    }
+  </script>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -193,7 +215,7 @@
           </div>
 
           <h1 class="font-brand font-extrabold text-4xl sm:text-5xl lg:text-[3.3rem] leading-[1.08] tracking-tight text-white">
-            TU PLAN ES <span class="text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent">INDIVIDUAL</span>, PERO ACÁ NUNCA CORRÉS SOLO.
+            TU PLAN ES <span class="text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent pr-1">INDIVIDUAL</span>, PERO ACÁ NUNCA CORRÉS SOLO.
           </h1>
 
           <p class="text-lg sm:text-xl text-etrainMuted leading-relaxed max-w-2xl mx-auto lg:mx-0">
@@ -210,19 +232,19 @@
             </a>
           </div>
 
-          <!-- Métricas de confianza rápidas -->
-          <div class="pt-6 border-t border-etrainBorder/70 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
+          <!-- Pilares rápidos de confianza -->
+          <div class="pt-6 border-t border-etrainBorder/70 grid grid-cols-3 gap-3 sm:gap-4 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
             <div>
-              <div class="font-brand text-2xl font-extrabold text-white">Z1-Z5</div>
-              <div class="text-xs uppercase font-bold text-etrainMuted">Ritmos & 1RM Auto</div>
+              <div class="font-brand text-xl sm:text-2xl font-extrabold text-white pr-1">CLUB</div>
+              <div class="text-[11px] sm:text-xs uppercase font-bold text-etrainMuted">Oxígeno 4 (20 años)</div>
             </div>
             <div>
-              <div class="font-brand text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent">COMBINADO</div>
-              <div class="text-xs uppercase font-bold text-etrainMuted">Oxígeno 4 + App E-TRAIN</div>
+              <div class="font-brand text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent inline-block pr-1">MDQ</div>
+              <div class="text-[11px] sm:text-xs uppercase font-bold text-etrainMuted">Presencial & Online</div>
             </div>
             <div>
-              <div class="font-brand text-2xl font-extrabold text-etrainPrimary">SaaS</div>
-              <div class="text-xs uppercase font-bold text-etrainMuted">Licencia Multi-Profe</div>
+              <div class="font-brand text-xl sm:text-2xl font-extrabold text-etrainPrimary pr-1">SALUD</div>
+              <div class="text-[11px] sm:text-xs uppercase font-bold text-etrainMuted">Prevención & Rendimiento</div>
             </div>
           </div>
         </div>
@@ -364,9 +386,9 @@
 
         <div class="bg-etrainCard border border-etrainBorder hover:border-etrainPrimary/60 rounded-2xl p-6 transition-all">
           <div class="w-12 h-12 rounded-xl bg-etrainPrimary/15 border border-etrainPrimary/40 flex items-center justify-center text-2xl mb-4">📍</div>
-          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Modalidad Online o Combinada</h3>
+          <h3 class="font-brand text-lg font-extrabold text-white mb-2">Modalidad Presencial u Online</h3>
           <p class="text-etrainMuted text-base leading-relaxed">
-            Entrená 100% online con la app <strong class="text-white">E-TRAIN</strong> o combiná tus rutinas con los encuentros presenciales del club <strong class="text-white">Oxígeno 4</strong>: en verano entrenamos <strong class="text-white">martes y jueves en Parque Primavesi</strong> (además de encuentros en <strong class="text-white">Zona Sur</strong> / modalidad Online), y desde marzo retomamos la <strong class="text-white">pista de atletismo y Zona Sur</strong> en Mar del Plata. Consultá horarios por WhatsApp o Instagram.
+            Entrená presencialmente con el club <strong class="text-white">Oxígeno 4</strong> (con el apoyo de la app <strong class="text-white">E-TRAIN</strong>): en verano nos vemos <strong class="text-white">martes y jueves en Parque Primavesi</strong> y en <strong class="text-white">Zona Sur</strong>, y desde marzo retomamos la <strong class="text-white">pista de atletismo y Zona Sur</strong> en Mar del Plata. También podés entrenar en modalidad <strong class="text-white">100% online</strong>. Consultá horarios por WhatsApp o Instagram.
           </p>
         </div>
 
@@ -470,7 +492,7 @@
         <div class="lg:col-span-5 space-y-5">
           <span class="text-xs font-bold uppercase tracking-widest text-etrainPrimary">Monitoreo Científico</span>
           <h2 class="font-brand text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-            CONTROL DE CARGA DE <span class="text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent">TRIPLE CAPA</span>
+            CONTROL DE CARGA DE <span class="text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent pr-1">TRIPLE CAPA</span>
           </h2>
           <p class="text-etrainMuted text-lg leading-relaxed">
             No entrenes a ciegas. Tanto el atleta como el entrenador visualizan en un solo gráfico cómo responde el cuerpo a la planificación semanal, evitando lesiones por sobreentrenamiento y asegurando una progresión real.
@@ -529,7 +551,7 @@
           ESTRUCTURA DE PLANES Y VALORES
         </h2>
         <p class="text-etrainMuted text-lg mt-3">
-          Elegí tu plan de entrenamiento personal (Online o Combinado con Oxígeno 4) o conocé la escala de licenciamiento mensual de E-TRAIN para tu equipo.
+          Elegí tu plan de entrenamiento personal (Presencial en Oxígeno 4 u Online) o conocé la escala de licenciamiento mensual de E-TRAIN para tu equipo.
         </p>
       </div>
 
@@ -553,7 +575,7 @@
           <div class="bg-etrainCard border border-etrainBorder rounded-2xl p-6 flex flex-col justify-between">
             <div>
               <div class="flex justify-between items-center gap-2 mb-3">
-                <span class="px-2.5 py-1 rounded-md badge-club text-xs font-bold uppercase">Online / Combinado</span>
+                <span class="px-2.5 py-1 rounded-md badge-club text-xs font-bold uppercase">Presencial / Online</span>
                 <span class="text-xs text-etrainMuted font-bold uppercase">Running</span>
               </div>
               <h3 class="font-brand text-2xl font-extrabold text-white">E-RUN GENERAL</h3>
@@ -562,11 +584,11 @@
                 <span class="text-xs text-etrainMuted uppercase font-bold">/ mes</span>
               </div>
               <p class="text-etrainMuted text-sm mb-5 leading-relaxed">
-                Planificación cargada en la app E-TRAIN para entrenar online o combinar con encuentros presenciales en Oxígeno 4.
+                Encuentros presenciales con Oxígeno 4 y planificación cargada en la app E-TRAIN (o modalidad 100% online).
               </p>
               <ul class="space-y-2.5 text-sm text-etrainText mb-7">
                 <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Acceso completo a la plataforma E-TRAIN</li>
-                <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Modalidad combinada (presencial + app) u online</li>
+                <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Modalidad presencial (MDQ) u online</li>
                 <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Estructura atlética general de entrenamiento</li>
                 <li class="flex items-start gap-2"><span class="text-etrainMuted">•</span> <span class="text-etrainMuted">Sin individualización estricta de ritmos</span></li>
               </ul>
@@ -607,7 +629,7 @@
           <div class="bg-etrainCard border border-etrainBorder rounded-2xl p-6 flex flex-col justify-between">
             <div>
               <div class="flex justify-between items-center gap-2 mb-3">
-                <span class="px-2.5 py-1 rounded-md badge-club text-xs font-bold uppercase">Online / Combinado + Indiv.</span>
+                <span class="px-2.5 py-1 rounded-md badge-club text-xs font-bold uppercase">Presencial / Online + Indiv.</span>
                 <span class="text-xs text-etrainMuted font-bold uppercase">Running</span>
               </div>
               <h3 class="font-brand text-2xl font-extrabold text-white">E-RUN PREMIUM</h3>
@@ -616,12 +638,12 @@
                 <span class="text-xs text-etrainMuted uppercase font-bold">/ mes</span>
               </div>
               <p class="text-etrainMuted text-sm mb-5 leading-relaxed">
-                Planificación en la app (online o combinada con presencialidad en Oxígeno 4) con individualización total.
+                Entrenamiento presencial en Oxígeno 4 (u online) con planificación individualizada al 100% en la app E-TRAIN.
               </p>
               <ul class="space-y-2.5 text-sm text-etrainText mb-7">
                 <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Ritmos 100% individualizados por VAM</li>
                 <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Zonas Z1-Z5 automáticas en tu perfil</li>
-                <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Modalidad combinada (MDQ) u Online</li>
+                <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Modalidad presencial (MDQ) u Online</li>
                 <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Control de volumen y RPE semanal</li>
               </ul>
             </div>
@@ -642,14 +664,14 @@
               </div>
               <h3 class="font-brand text-2xl font-extrabold text-white">E-TRAIN PREMIUM</h3>
               <div class="mt-3 mb-4 flex items-baseline gap-1">
-                <span class="font-brand text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent">$65.000</span>
+                <span class="font-brand text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent pr-1">$65.000</span>
                 <span class="text-xs text-etrainMuted uppercase font-bold">/ mes</span>
               </div>
               <p class="text-etrainMuted text-sm mb-5 leading-relaxed">
                 Combina <strong class="text-white">E-RUN PREMIUM + E-FORCE</strong>. Control total de tu carga metabólica y mecánica.
               </p>
               <ul class="space-y-2.5 text-sm text-etrainText mb-7">
-                <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Running individualizado por VAM (Combinado/Online)</li>
+                <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Running individualizado por VAM (Presencial / Online)</li>
                 <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Fuerza individualizada por % de 1RM</li>
                 <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Gráfico Triple Capa y reportes de evolución</li>
                 <li class="flex items-start gap-2"><span class="text-etrainAccent">✔</span> Videoteca técnica y seguimiento directo</li>
@@ -719,7 +741,7 @@
         <!-- Aclaración de Sedes y Temporalidad -->
         <div class="mt-8 bg-etrainCard/80 border border-etrainPrimary/40 rounded-xl p-4 sm:p-5 text-center max-w-4xl mx-auto">
           <p class="text-sm text-etrainText leading-relaxed">
-            📍 <strong class="text-blue-400">Encuentros presenciales del Club Oxígeno 4 (Mar del Plata):</strong> Entrenamos en <strong class="text-white">Parque Primavesi</strong> (martes y jueves en temporada de verano), <strong class="text-white">pista de atletismo</strong> (desde marzo) y <strong class="text-white">Zona Sur</strong> en Mar del Plata, con seguimiento en nuestra plataforma <strong class="text-white">E-TRAIN</strong> en modalidad Online o Combinada. Consultá días y horarios disponibles por <a href="https://wa.me/5492235847120?text=Hola%20Profe%20Eloy!%20Quería%20consultar%20por%20los%20días%20y%20horarios%20disponibles." target="_blank" rel="noopener noreferrer" class="text-etrainAccent underline font-bold">WhatsApp</a> o <a href="https://instagram.com/soyelprofeloy" target="_blank" rel="noopener noreferrer" class="text-blue-400 underline font-bold">Instagram</a>.
+            📍 <strong class="text-blue-400">Encuentros presenciales del Club Oxígeno 4 (Mar del Plata):</strong> Entrenamos en <strong class="text-white">Parque Primavesi</strong> (martes y jueves en temporada de verano), <strong class="text-white">pista de atletismo</strong> (desde marzo) y <strong class="text-white">Zona Sur</strong> en Mar del Plata, con seguimiento en nuestra plataforma <strong class="text-white">E-TRAIN</strong> en modalidad Presencial u Online. Consultá días y horarios disponibles por <a href="https://wa.me/5492235847120?text=Hola%20Profe%20Eloy!%20Quería%20consultar%20por%20los%20días%20y%20horarios%20disponibles." target="_blank" rel="noopener noreferrer" class="text-etrainAccent underline font-bold">WhatsApp</a> o <a href="https://instagram.com/soyelprofeloy" target="_blank" rel="noopener noreferrer" class="text-blue-400 underline font-bold">Instagram</a>.
           </p>
         </div>
 
@@ -762,7 +784,7 @@
               <span class="px-3 py-1 rounded-md bg-etrainPrimary text-white text-xs font-bold uppercase">Tramo 3</span>
               <h3 class="font-brand text-xl font-extrabold text-white mt-3">31 a 50 Atletas</h3>
               <div class="my-4">
-                <span class="font-brand text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent">$4.000</span>
+                <span class="font-brand text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent pr-1">$4.000</span>
                 <div class="text-xs text-etrainMuted uppercase font-bold mt-1">por atleta activo / mes</div>
               </div>
               <p class="text-xs text-etrainMuted">Para running teams en crecimiento con varios subgrupos.</p>
@@ -804,7 +826,7 @@
                 </div>
                 <div class="flex justify-between text-base border-t border-etrainBorder pt-2">
                   <span class="font-bold text-white uppercase">Canon Mensual Estimado:</span>
-                  <strong id="b2bTotalCanon" class="font-brand text-xl text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent">$90.000</strong>
+                  <strong id="b2bTotalCanon" class="font-brand text-xl text-transparent bg-clip-text bg-gradient-to-r from-etrainPrimary to-etrainAccent pr-1">$90.000</strong>
                 </div>
               </div>
             </div>
@@ -931,11 +953,11 @@
 
         <details class="group bg-etrainCard border border-etrainBorder rounded-xl p-5 cursor-pointer">
           <summary class="flex justify-between items-center font-bold text-lg text-white list-none">
-            <span>📍 ¿Cómo funciona la modalidad combinada y dónde son los presenciales?</span>
+            <span>📍 ¿Dónde son los entrenamientos presenciales y cómo funciona lo online?</span>
             <span class="text-etrainPrimary group-open:rotate-180 transition-transform">▼</span>
           </summary>
           <p class="text-etrainMuted mt-3 leading-relaxed">
-            Podés entrenar 100% online desde la plataforma <strong class="text-white">E-TRAIN</strong> o elegir la <strong class="text-white">modalidad combinada</strong> (sumando los encuentros presenciales del club <strong class="text-white">Oxígeno 4</strong> en Mar del Plata). Durante la temporada de verano nos encontramos <strong class="text-white">martes y jueves en Parque Primavesi</strong> (además de encuentros en <strong class="text-white">Zona Sur</strong>), y a partir de marzo retomamos la <strong class="text-white">pista de atletismo y Zona Sur</strong>. Escribinos por WhatsApp o Instagram para consultar horarios y turnos disponibles.
+            Podés entrenar presencialmente con el club <strong class="text-white">Oxígeno 4</strong> en Mar del Plata (con tu plan y seguimiento en la plataforma <strong class="text-white">E-TRAIN</strong>) o elegir la modalidad <strong class="text-white">100% online</strong>. Durante la temporada de verano entrenamos <strong class="text-white">martes y jueves en Parque Primavesi</strong> y en <strong class="text-white">Zona Sur</strong>, y a partir de marzo retomamos la <strong class="text-white">pista de atletismo y Zona Sur</strong>. Escribinos por WhatsApp o Instagram para consultar horarios y turnos disponibles.
           </p>
         </details>
 
@@ -946,6 +968,16 @@
           </summary>
           <p class="text-etrainMuted mt-3 leading-relaxed">
             No hace falta. <strong class="text-white">E-TRAIN</strong> es una aplicación web progresiva (PWA): ingresás desde el navegador de tu celular a <strong class="text-white">app.etrain.com.ar</strong>, tocás el botón <em>"Instalar"</em> y te queda el ícono en tu pantalla de inicio igual que una app tradicional, sin ocupar memoria y siempre actualizada.
+          </p>
+        </details>
+
+        <details class="group bg-etrainCard border border-etrainBorder rounded-xl p-5 cursor-pointer">
+          <summary class="flex justify-between items-center font-bold text-lg text-white list-none">
+            <span>🔄 ¿La plataforma se actualiza o suma nuevas funciones?</span>
+            <span class="text-etrainPrimary group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="text-etrainMuted mt-3 leading-relaxed">
+            Sí, de forma permanente. <strong class="text-white">E-TRAIN</strong> es un desarrollo vivo que evoluciona a partir de la experiencia y el feedback directo de nuestros atletas y entrenadores: ajustamos la interfaz, la comodidad de uso y sumamos herramientas nuevas según las necesidades reales de cada ciclo de entrenamiento.
           </p>
         </details>
 
@@ -1014,7 +1046,7 @@
           <span>Profe Eloy Flores</span>
         </div>
         <div class="text-center">
-          📍 Mar del Plata, Buenos Aires, Argentina • Modalidad Online & Combinada (Parque Primavesi / Pista / Zona Sur)
+          📍 Mar del Plata, Buenos Aires, Argentina • Modalidad Presencial & Online (Parque Primavesi / Pista / Zona Sur)
         </div>
         <div>
           © <span id="anioActual">2026</span> E-TRAIN. Todos los derechos reservados.
