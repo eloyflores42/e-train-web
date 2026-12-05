@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Supercompensación y Heterocronismo (SGA) | E-TRAIN</title>
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & Barlow Semi Condensed -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        condensed: ['"Barlow Semi Condensed"', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#060b14',
+                        cardbg: '#0f172a',
+                        cardborder: '#1e293b',
+                        snc: '#38bdf8',
+                        metabolic: '#10b981',
+                        structural: '#f59e0b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060b14;
+            background-image: 
+                radial-gradient(circle at 15% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 45%);
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        .etrain-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.16);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+        }
+        .etrain-card-iridescent {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            box-shadow: 0 0 28px -8px rgba(14, 165, 233, 0.22), 0 0 28px -8px rgba(16, 185, 129, 0.18);
+        }
+        .etrain-btn-primary {
+            background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+            color: #041019;
+            font-weight: 700;
+            box-shadow: 0 4px 18px -3px rgba(14, 165, 233, 0.45);
+        }
+        .etrain-btn-primary:hover {
+            background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%);
+            box-shadow: 0 6px 22px -2px rgba(16, 185, 129, 0.5);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #10b981);
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Navbar / Header -->
+    <header class="border-b border-sky-500/15 bg-[#060b14]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="px-3 py-0.5 text-xs font-extrabold tracking-wider uppercase rounded-full bg-gradient-to-r from-sky-500/20 to-emerald-500/20 text-sky-300 border border-sky-400/35 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 animate-pulse"></span>
+                        E-TRAIN | Profe Eloy
+                    </span>
+                    <span class="text-xs text-slate-400 font-medium">Laboratorio Abierto de Fisiología y Planificación — E-TRAIN</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight mt-1.5 text-white">
+                    Simulador de <span class="gradient-text">Supercompensación y Heterocronismo (SGA)</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
+                    Modelado dinámico del Síndrome General de Adaptación e interferencia concurrente entre los sistemas <strong class="text-sky-400">Nervioso (SNC)</strong>, <strong class="text-emerald-400">Metabólico</strong> y <strong class="text-amber-400">Estructural</strong>.
+                </p>
+            </div>
+
+            <!-- Action & Preset Buttons -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="./index.html" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition flex items-center gap-1.5">
+                    ← etrain.com.ar
+                </a>
+                <a href="https://app.etrain.com.ar/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-sky-500/30 transition flex items-center gap-1.5">
+                    App E-TRAIN
+                </a>
+                <button id="btn-scenario-a" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-950/50 hover:bg-rose-900/60 text-rose-200 border border-rose-500/35 transition flex items-center gap-1.5 cursor-pointer" title="Cargar microciclo con choque de cargas para analizar interferencia">
+                    <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                    Escenario A: Interferencia Alta
+                </button>
+                <button id="btn-scenario-b" class="px-3 py-2 rounded-xl text-xs etrain-btn-primary transition flex items-center gap-1.5 cursor-pointer" title="Cargar microciclo ordenado por heterocronismo">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Escenario B: Heterocronismo Óptimo
+                </button>
+                <button id="btn-theory" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-sky-500/30 transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    Fundamentos SGA
+                </button>
+                <button id="btn-clear-week" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-900/70 hover:bg-red-950/50 text-slate-400 hover:text-red-300 border border-slate-800 hover:border-red-800/50 transition flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    Limpiar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Workout Session Builder & Scheduled List (4 cols) -->
+        <section class="lg:col-span-4 flex flex-col gap-6">
+            
+            <!-- Add Session Card -->
+            <div class="etrain-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-sky-400 to-emerald-400"></span>
+                        Prescribir Estímulo
+                    </h2>
+                    <span class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg font-mono font-semibold" id="preview-ua-badge">
+                        Carga: 360 UA
+                    </span>
+                </div>
+
+                <form id="session-form" class="space-y-4">
+                    <!-- Day & Time Slot -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Día del Microciclo</label>
+                            <select id="input-day" class="w-full bg-slate-950/90 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400 transition">
+                                <option value="0">Lunes</option>
+                                <option value="1">Martes</option>
+                                <option value="2">Miércoles</option>
+                                <option value="3">Jueves</option>
+                                <option value="4">Viernes</option>
+                                <option value="5">Sábado</option>
+                                <option value="6">Domingo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Turno / Horario</label>
+                            <select id="input-slot" class="w-full bg-slate-950/90 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400 transition">
+                                <option value="8">Mañana (08:00)</option>
+                                <option value="18">Tarde (18:00)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Capacity / Workout Type -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Capacidad / Tipo de Sesión</label>
+                        <select id="input-type" class="w-full bg-slate-950/90 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400 transition">
+                            <option value="fuerza_max">1. Fuerza Máxima / Pliometría (SNC Alto • 48-72h)</option>
+                            <option value="velocidad">2. Velocidad / Potencia (SNC Alto • 48h)</option>
+                            <option value="vam">3. Pasadas VAM / Glucolítico Z4-Z5 (Metab. Alto • 48h)</option>
+                            <option value="rodaje_z2">4. Rodaje Aeróbico Base Z2 (Bajo Impacto • 12-24h)</option>
+                            <option value="fuerza_res">5. Fuerza Resistencia / Circuito (Estructural • 48-72h)</option>
+                            <option value="regenerativo">6. Regenerativo / Movilidad (Aclaramiento • 6-12h)</option>
+                        </select>
+                        <p id="type-description" class="text-[11px] text-slate-300 mt-1.5 leading-relaxed bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">
+                            Alta demanda neural y reclutamiento de unidades motoras (SNC). Baja fatiga metabólica, pero requiere 48-72h de recuperación neural.
+                        </p>
+                    </div>
+
+                    <!-- Duration & RPE -->
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <label class="text-slate-400 font-medium">Duración</label>
+                                <span id="val-duration" class="text-sky-400 font-bold font-mono">60 min</span>
+                            </div>
+                            <input type="range" id="input-duration" min="20" max="150" step="5" value="60" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <label class="text-slate-400 font-medium">RPE (1-10)</label>
+                                <span id="val-rpe" class="text-emerald-400 font-bold font-mono">6 / 10</span>
+                            </div>
+                            <input type="range" id="input-rpe" min="1" max="10" step="1" value="6" class="w-full">
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl etrain-btn-primary text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        Agregar al Microciclo
+                    </button>
+                </form>
+            </div>
+
+            <!-- Scheduled Sessions List -->
+            <div class="etrain-card rounded-2xl p-5 flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        Sesiones Programadas
+                        <span id="session-count" class="px-2 py-0.5 text-xs rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono">0</span>
+                    </h3>
+                    <span class="text-xs text-emerald-400 font-mono font-semibold" id="total-weekly-load">Total: 0 UA</span>
+                </div>
+
+                <div id="sessions-list" class="space-y-2.5 overflow-y-auto max-h-[360px] pr-1 flex-1">
+                    <!-- Dynamic items injected here -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Multi-Curve Chart & Diagnostics (8 cols) -->
+        <section class="lg:col-span-8 flex flex-col gap-6">
+
+            <!-- Interactive Chart Card -->
+            <div class="etrain-card-iridescent rounded-2xl p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Curvas de Disponibilidad y Supercompensación</h2>
+                        <p class="text-xs text-slate-400">Eje temporal Lunes–Domingo (pasos de 6h). Línea punteada (100%) = Nivel Basal. Zona &gt;100% = Supercompensación.</p>
+                    </div>
+                    <!-- Legend Pills -->
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+                        <button data-dataset="0" class="toggle-curve flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/35 text-sky-300 cursor-pointer transition hover:bg-sky-500/20">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span> SNC / Neural
+                        </button>
+                        <button data-dataset="1" class="toggle-curve flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/35 text-emerald-300 cursor-pointer transition hover:bg-emerald-500/20">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#10b981]"></span> Metabólico
+                        </button>
+                        <button data-dataset="2" class="toggle-curve flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/35 text-amber-300 cursor-pointer transition hover:bg-amber-500/20">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b]"></span> Estructural
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Chart Container -->
+                <div class="relative w-full h-[320px] sm:h-[370px]">
+                    <canvas id="supercompChart"></canvas>
+                </div>
+
+                <!-- Quick Peak Summary Bar -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-800/80">
+                    <div class="bg-slate-950/75 border border-sky-500/20 rounded-xl p-3">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span>Pico Supercomp. SNC</span>
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                        </div>
+                        <div id="peak-snc" class="text-sm font-bold text-white mt-1 font-mono">--</div>
+                        <div id="peak-snc-sub" class="text-[11px] text-sky-400 mt-0.5">Ideal: Fuerza Máx / Velocidad</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-emerald-500/20 rounded-xl p-3">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span>Pico Supercomp. Metabólico</span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <div id="peak-met" class="text-sm font-bold text-white mt-1 font-mono">--</div>
+                        <div id="peak-met-sub" class="text-[11px] text-emerald-400 mt-0.5">Ideal: Pasadas VAM / Glucolítico</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-amber-500/20 rounded-xl p-3">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span>Pico Supercomp. Estructural</span>
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        </div>
+                        <div id="peak-str" class="text-sm font-bold text-white mt-1 font-mono">--</div>
+                        <div id="peak-str-sub" class="text-[11px] text-amber-400 mt-0.5">Ideal: Fuerza Resistencia / Carga</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interference & Prescription Analyzer -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Interference & Conflict Alerts -->
+                <div class="etrain-card rounded-2xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/25">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">Diagnóstico de Interferencia</h3>
+                    </div>
+                    <div id="interference-alerts" class="space-y-2.5 text-xs">
+                        <!-- Dynamic alerts injected here -->
+                    </div>
+                </div>
+
+                <!-- Optimal Windows & Prescription Recommendations -->
+                <div class="etrain-card rounded-2xl p-5 border-emerald-500/25">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">Prescripción y Ventanas Óptimas</h3>
+                    </div>
+                    <div id="optimal-recommendations" class="space-y-2.5 text-xs">
+                        <!-- Dynamic recommendations injected here -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Resumen Teórico del SGA para el Cierre del Entrenamiento -->
+            <div class="etrain-card rounded-2xl p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-3">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider">Resumen Teórico del SGA y Heterocronismo</h3>
+                    <span class="text-xs text-sky-400 font-mono">Modelo de Banister • sRPE = Duración × RPE</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-300 leading-relaxed">
+                    <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5">
+                        <div class="font-bold text-sky-400 mb-1">1. Fases del SGA</div>
+                        <p>La carga rompe la homeostasis e induce <strong>alarma (fatiga)</strong>, <strong>recuperación</strong> hacia el nivel basal (100%), <strong>supercompensación (&gt;100%)</strong> y eventual desadaptación si el estímulo no se repite en ventana.</p>
+                    </div>
+                    <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5">
+                        <div class="font-bold text-emerald-400 mb-1">2. Impulso-Respuesta (Banister)</div>
+                        <p>Cada sesión se cuantifica en <strong>Unidades Arbitrarias (sRPE = Duración × RPE)</strong> y modela una fatiga de caída rápida (τ₂) frente a una adaptación de mayor persistencia (τ₁).</p>
+                    </div>
+                    <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5">
+                        <div class="font-bold text-amber-400 mb-1">3. Heterocronismo e Interferencia</div>
+                        <p>SNC, sistema metabólico y tejido estructural recuperan a velocidades distintas. Superponer estímulos de alta exigencia sobre un sistema en fatiga aguda (&lt;92%) reduce calidad e incrementa el riesgo de lesión.</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-[#060b14]/80 py-5 px-4 sm:px-6 lg:px-8 mt-6">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <div>
+                <span class="font-bold text-white">E-TRAIN | Profe Eloy</span> • Mar del Plata, Buenos Aires, Argentina
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="https://wa.me/5492235847120" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-medium">WhatsApp: 5492235847120</a>
+                <a href="https://instagram.com/soyelprofeloy" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline font-medium">Instagram: @soyelprofeloy</a>
+                <a href="https://app.etrain.com.ar/" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:underline font-medium">app.etrain.com.ar</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Educational / Theoretical Reference Modal -->
+    <div id="theory-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0f172a] border border-sky-500/30 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto shadow-2xl p-6 relative">
+            <button id="btn-close-modal" class="absolute top-5 right-5 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 p-2 rounded-xl transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <span class="px-2.5 py-0.5 text-xs font-bold uppercase rounded-full bg-gradient-to-r from-sky-500/20 to-emerald-500/20 text-sky-300 border border-sky-500/30">
+                Marco Teórico • Fisiología del Ejercicio
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Síndrome General de Adaptación (SGA) y Heterocronismo</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Base científica detrás del algoritmo de simulación para estudio y prescripción práctica.</p>
+
+            <div class="space-y-5 mt-5 text-sm text-slate-300 leading-relaxed">
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+                    <h3 class="font-bold text-sky-400 mb-1">1. El SGA y las 4 Fases</h3>
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        Todo estímulo de entrenamiento rompe la <strong>homeostasis</strong> del atleta. La respuesta biológica atraviesa cuatro etapas:
+                        <br>• <strong>Fase de Alarma (Fatiga Aguda):</strong> Caída transitoria del rendimiento por depleción de sustratos, daño mecánico y fatiga central.
+                        <br>• <strong>Fase de Resistencia (Recuperación):</strong> Restitución de reservas energéticas y reparación tisular hacia el nivel basal (100%).
+                        <br>• <strong>Fase de Supercompensación:</strong> Exaltación funcional por encima del nivel inicial (&gt;100%). Es el momento óptimo para aplicar una nueva carga específica.
+                        <br>• <strong>Desadaptación / Involución:</strong> Si no se aplica un nuevo estímulo, la huella adaptativa se disipa y se vuelve al nivel basal.
+                    </p>
+                </div>
+
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+                    <h3 class="font-bold text-emerald-400 mb-1">2. Modelo Impulso-Respuesta de Banister (Fitness - Fatiga)</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 mb-2">
+                        Para cuantificar estímulos superpuestos en la semana, el simulador utiliza el modelo impulso-respuesta alimentado por la carga interna <strong>sRPE (Duración × RPE)</strong>:
+                    </p>
+                    <div class="bg-[#060b14] border border-sky-500/20 rounded-lg p-3 font-mono text-xs text-center text-sky-300">
+                        Rendimiento(t) = Nivel Basal (100%) + k₁ · Fitness(t) − k₂ · Fatiga(t)
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2">
+                        La <strong>Fatiga</strong> tiene una amplitud inicial alta pero decae rápido (τ₂). El <strong>Fitness (Adaptación)</strong> tiene menor amplitud por sesión pero persiste más tiempo (τ₁). Al restar ambas curvas emerge la onda de supercompensación.
+                    </p>
+                </div>
+
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+                    <h3 class="font-bold text-amber-400 mb-2">3. Heterocronismo de la Recuperación y Matriz de Interferencia</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 mb-3">
+                        Cada sistema biológico posee su propia cinética de recuperación. Entrenar una capacidad cuando su sistema limitante está en fatiga aguda (&lt;92%) genera <strong>interferencia negativa</strong>:
+                    </p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-700 text-slate-400">
+                                    <th class="py-2 pr-3">Capacidad Entrenada</th>
+                                    <th class="py-2 px-2 text-sky-400">Impacto SNC</th>
+                                    <th class="py-2 px-2 text-emerald-400">Impacto Metabólico</th>
+                                    <th class="py-2 pl-2 text-amber-400">Impacto Estructural</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 text-slate-300">
+                                <tr>
+                                    <td class="py-2 pr-3 font-medium">1. Fuerza Máxima / Pliometría</td>
+                                    <td class="py-2 px-2 text-rose-400 font-semibold">Alto (48-72h)</td>
+                                    <td class="py-2 px-2">Bajo (12-24h)</td>
+                                    <td class="py-2 pl-2">Medio (36h)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 pr-3 font-medium">2. Velocidad / Potencia</td>
+                                    <td class="py-2 px-2 text-rose-400 font-semibold">Alto (48h)</td>
+                                    <td class="py-2 px-2">Bajo (12-18h)</td>
+                                    <td class="py-2 pl-2">Bajo-Medio (24h)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 pr-3 font-medium">3. Pasadas VAM / Glucolítico (Z4-Z5)</td>
+                                    <td class="py-2 px-2">Medio (36h)</td>
+                                    <td class="py-2 px-2 text-rose-400 font-semibold">Alto (48h)</td>
+                                    <td class="py-2 pl-2">Medio (36-48h)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 pr-3 font-medium">4. Rodaje Aeróbico Base (Z2)</td>
+                                    <td class="py-2 px-2 text-emerald-400">Muy Bajo (6-12h)</td>
+                                    <td class="py-2 px-2 text-emerald-400">Bajo (12-24h)</td>
+                                    <td class="py-2 pl-2 text-emerald-400">Bajo (12-24h)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 pr-3 font-medium">5. Fuerza Resistencia / Circuito</td>
+                                    <td class="py-2 px-2">Medio (24-36h)</td>
+                                    <td class="py-2 px-2">Medio-Alto (36h)</td>
+                                    <td class="py-2 pl-2 text-rose-400 font-semibold">Alto (48-72h)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 pr-3 font-medium">6. Regenerativo / Movilidad</td>
+                                    <td class="py-2 px-2 text-emerald-400">Nulo (0-6h)</td>
+                                    <td class="py-2 px-2 text-emerald-400">Muy Bajo (6-12h)</td>
+                                    <td class="py-2 pl-2 text-emerald-400">Muy Bajo (6-12h)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Engine -->
+    <script>
+        const WORKOUT_TYPES = {
+            fuerza_max: {
+                label: 'Fuerza Máxima / Pliometría',
+                shortName: 'Fuerza Máx / Plio',
+                badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+                dotColor: '#38bdf8',
+                description: 'Alta demanda neural y reclutamiento de unidades motoras (SNC). Baja fatiga metabólica, pero requiere 48-72h de recuperación neural.',
+                primarySystem: 'snc',
+                minReadinessReq: 96.5,
+                weights: { snc: 1.30, met: 0.25, str: 0.65 },
+                tauFatigue: { snc: 22, met: 8, str: 16 },
+                tauFitness: { snc: 140, met: 90, str: 120 },
+                fitnessGainRatio: { snc: 0.25, met: 0.08, str: 0.16 }
+            },
+            velocidad: {
+                label: 'Velocidad / Potencia',
+                shortName: 'Velocidad / Potencia',
+                badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35',
+                dotColor: '#818cf8',
+                description: 'Máxima frecuencia de impulso nervioso y potencia aláctica. Muy sensible a fatiga previa del SNC o daño estructural.',
+                primarySystem: 'snc',
+                minReadinessReq: 97.5,
+                weights: { snc: 1.20, met: 0.30, str: 0.45 },
+                tauFatigue: { snc: 18, met: 7, str: 12 },
+                tauFitness: { snc: 120, met: 80, str: 100 },
+                fitnessGainRatio: { snc: 0.23, met: 0.09, str: 0.12 }
+            },
+            vam: {
+                label: 'Pasadas VAM / Glucolítico (Z4-Z5)',
+                shortName: 'Pasadas VAM (Z4-Z5)',
+                badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+                dotColor: '#10b981',
+                description: 'Estrés glucolítico y consumo máximo de oxígeno. Alto vaciamiento de glucógeno y fatiga metabólica (48h de recuperación).',
+                primarySystem: 'met',
+                minReadinessReq: 96.0,
+                weights: { snc: 0.65, met: 1.35, str: 0.70 },
+                tauFatigue: { snc: 14, met: 19, str: 16 },
+                tauFitness: { snc: 100, met: 135, str: 110 },
+                fitnessGainRatio: { snc: 0.14, met: 0.27, str: 0.15 }
+            },
+            rodaje_z2: {
+                label: 'Rodaje Aeróbico Base (Z2)',
+                shortName: 'Rodaje Base (Z2)',
+                badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/35',
+                dotColor: '#2dd4bf',
+                description: 'Estímulo oxidativo lipolítico de baja intensidad. No interfiere con el SNC; favorece el aclaramiento y capilarización (12-24h).',
+                primarySystem: 'met',
+                minReadinessReq: 88.0,
+                weights: { snc: 0.15, met: 0.45, str: 0.30 },
+                tauFatigue: { snc: 6, met: 9, str: 8 },
+                tauFitness: { snc: 70, met: 110, str: 95 },
+                fitnessGainRatio: { snc: 0.06, met: 0.17, str: 0.10 }
+            },
+            fuerza_res: {
+                label: 'Fuerza Resistencia / Circuito',
+                shortName: 'Fuerza Resist. / Circuito',
+                badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+                dotColor: '#f59e0b',
+                description: 'Carga metabólica y estructural/muscular sostenida (DOMS). Requiere 48-72h de reparación tisular y penaliza sesiones explosivas.',
+                primarySystem: 'str',
+                minReadinessReq: 95.5,
+                weights: { snc: 0.60, met: 0.75, str: 1.35 },
+                tauFatigue: { snc: 13, met: 15, str: 24 },
+                tauFitness: { snc: 100, met: 105, str: 145 },
+                fitnessGainRatio: { snc: 0.13, met: 0.15, str: 0.27 }
+            },
+            regenerativo: {
+                label: 'Regenerativo / Movilidad',
+                shortName: 'Regenerativo / Movilidad',
+                badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35',
+                dotColor: '#22d3ee',
+                description: 'Estímulo de muy baja carga para favorecer el retorno venoso y la recuperación sin sumar fatiga significativa (6-12h).',
+                primarySystem: 'met',
+                minReadinessReq: 80.0,
+                weights: { snc: 0.05, met: 0.18, str: 0.12 },
+                tauFatigue: { snc: 4, met: 5, str: 5 },
+                tauFitness: { snc: 50, met: 65, str: 60 },
+                fitnessGainRatio: { snc: 0.03, met: 0.08, str: 0.06 }
+            }
+        };
+
+        const DAYS_NAMES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        const DAYS_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+        let scheduledSessions = [];
+        let chartInstance = null;
+
+        const SCENARIO_A_INTERFERENCE = [
+            { id: 'a1', day: 0, slot: 18, type: 'fuerza_max', duration: 75, rpe: 9 },
+            { id: 'a2', day: 1, slot: 8,  type: 'velocidad', duration: 60, rpe: 8 },
+            { id: 'a3', day: 1, slot: 18, type: 'vam', duration: 70, rpe: 9 },
+            { id: 'a4', day: 2, slot: 18, type: 'fuerza_res', duration: 75, rpe: 8 }
+        ];
+
+        const SCENARIO_B_OPTIMAL = [
+            { id: 'b1', day: 0, slot: 8,  type: 'fuerza_max', duration: 65, rpe: 8 },
+            { id: 'b2', day: 1, slot: 18, type: 'rodaje_z2', duration: 50, rpe: 4 },
+            { id: 'b3', day: 2, slot: 18, type: 'vam', duration: 65, rpe: 8 },
+            { id: 'b4', day: 3, slot: 18, type: 'regenerativo', duration: 40, rpe: 3 },
+            { id: 'b5', day: 4, slot: 18, type: 'velocidad', duration: 50, rpe: 7 },
+            { id: 'b6', day: 5, slot: 9,  type: 'rodaje_z2', duration: 75, rpe: 5 }
+        ];
+
+        const TOTAL_HOURS = 168;
+        const STEP_HOURS = 6;
+
+        function calculateSimulationData() {
+            const timelineHours = [];
+            const labels = [];
+            const sncSeries = [];
+            const metSeries = [];
+            const strSeries = [];
+
+            const sortedSessions = [...scheduledSessions].sort((a, b) => (a.day * 24 + a.slot) - (b.day * 24 + b.slot));
+
+            for (let t = 0; t <= TOTAL_HOURS; t += STEP_HOURS) {
+                timelineHours.push(t);
+                const dayIdx = Math.min(6, Math.floor(t / 24));
+                const hourOfDay = t % 24;
+                const formattedHour = hourOfDay < 10 ? `0${hourOfDay}h` : `${hourOfDay}h`;
+                labels.push(t === 168 ? 'Dom 24h' : `${DAYS_SHORT[dayIdx]} ${formattedHour}`);
+
+                let sncVal = 100;
+                let metVal = 100;
+                let strVal = 100;
+
+                sortedSessions.forEach(session => {
+                    const t0 = session.day * 24 + session.slot;
+                    const dt = t - t0;
+
+                    if (dt >= 0) {
+                        const config = WORKOUT_TYPES[session.type];
+                        const loadUA = session.duration * session.rpe;
+                        const normalizedImpulse = (loadUA / 100);
+
+                        ['snc', 'met', 'str'].forEach(sys => {
+                            const w = config.weights[sys];
+                            const tauF = config.tauFatigue[sys];
+                            const tauG = config.tauFitness[sys];
+                            const gainRatio = config.fitnessGainRatio[sys];
+
+                            const fatigueAmplitude = normalizedImpulse * w * 2.45;
+                            const fitnessAmplitude = fatigueAmplitude * gainRatio;
+
+                            const fatigueComponent = fatigueAmplitude * Math.exp(-dt / tauF);
+                            const fitnessComponent = fitnessAmplitude * Math.exp(-dt / tauG);
+
+                            const onsetFactor = dt === 0 ? 0.70 : 1.0;
+                            const netEffect = fitnessComponent - (fatigueComponent * onsetFactor);
+
+                            if (sys === 'snc') sncVal += netEffect;
+                            if (sys === 'met') metVal += netEffect;
+                            if (sys === 'str') strVal += netEffect;
+                        });
+                    }
+                });
+
+                sncSeries.push(Number(Math.max(65, Math.min(112, sncVal)).toFixed(2)));
+                metSeries.push(Number(Math.max(65, Math.min(112, metVal)).toFixed(2)));
+                strSeries.push(Number(Math.max(65, Math.min(112, strVal)).toFixed(2)));
+            }
+
+            return { timelineHours, labels, sncSeries, metSeries, strSeries };
+        }
+
+        function getSystemReadinessAtHour(targetHour, excludeSessionId = null) {
+            let sncVal = 100;
+            let metVal = 100;
+            let strVal = 100;
+
+            scheduledSessions.forEach(session => {
+                if (session.id === excludeSessionId) return;
+                const t0 = session.day * 24 + session.slot;
+                const dt = targetHour - t0;
+                if (dt > 0) {
+                    const config = WORKOUT_TYPES[session.type];
+                    const normalizedImpulse = (session.duration * session.rpe) / 100;
+
+                    ['snc', 'met', 'str'].forEach(sys => {
+                        const w = config.weights[sys];
+                        const tauF = config.tauFatigue[sys];
+                        const tauG = config.tauFitness[sys];
+                        const gainRatio = config.fitnessGainRatio[sys];
+
+                        const fatigueAmplitude = normalizedImpulse * w * 2.45;
+                        const fitnessAmplitude = fatigueAmplitude * gainRatio;
+
+                        const netEffect = (fitnessAmplitude * Math.exp(-dt / tauG)) - (fatigueAmplitude * Math.exp(-dt / tauF));
+                        if (sys === 'snc') sncVal += netEffect;
+                        if (sys === 'met') metVal += netEffect;
+                        if (sys === 'str') strVal += netEffect;
+                    });
+                }
+            });
+
+            return { snc: sncVal, met: metVal, str: strVal };
+        }
+
+        function runDiagnostics(simData) {
+            const alertsContainer = document.getElementById('interference-alerts');
+            const recsContainer = document.getElementById('optimal-recommendations');
+            alertsContainer.innerHTML = '';
+            recsContainer.innerHTML = '';
+
+            if (scheduledSessions.length === 0) {
+                alertsContainer.innerHTML = `
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-400">
+                        Agregá sesiones en el planificador o usá los botones <strong>Escenario A</strong> / <strong>Escenario B</strong> para analizar interferencias.
+                    </div>`;
+                recsContainer.innerHTML = `
+                    <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-400">
+                        Las ventanas óptimas de supercompensación (&gt;102%) se proyectarán automáticamente aquí.
+                    </div>`;
+                updatePeakCards(null);
+                return;
+            }
+
+            const sortedSessions = [...scheduledSessions].sort((a, b) => (a.day * 24 + a.slot) - (b.day * 24 + b.slot));
+            const alerts = [];
+
+            sortedSessions.forEach((session, idx) => {
+                const startHour = session.day * 24 + session.slot;
+                const config = WORKOUT_TYPES[session.type];
+                const readinessBefore = getSystemReadinessAtHour(startHour, session.id);
+
+                const priorSessions = sortedSessions.slice(0, idx);
+                const lastPrior = priorSessions.length > 0 ? priorSessions[priorSessions.length - 1] : null;
+                const hoursSinceLast = lastPrior ? (startHour - (lastPrior.day * 24 + lastPrior.slot)) : 999;
+
+                if (hoursSinceLast === 0) {
+                    alerts.push({
+                        level: 'danger',
+                        title: `Solapamiento horario (${DAYS_NAMES[session.day]} ${session.slot}:00h)`,
+                        msg: `Dos sesiones cargadas en el mismo turno. Separá los estímulos en mañana y tarde o en días distintos.`
+                    });
+                    return;
+                }
+
+                const primaryVal = readinessBefore[config.primarySystem];
+                const sysNames = { snc: 'Sistema Nervioso (SNC)', met: 'Sistema Metabólico', str: 'Sistema Estructural' };
+                const isHighDemand = ['fuerza_max', 'velocidad', 'vam', 'fuerza_res'].includes(session.type);
+
+                if (isHighDemand && primaryVal < 92.0) {
+                    const deficit = (100 - primaryVal).toFixed(1);
+                    alerts.push({
+                        level: 'danger',
+                        title: `Choque / Fatiga Aguda (<92%): ${config.shortName} (${DAYS_SHORT[session.day]} ${session.slot}h)`,
+                        msg: `El <strong>${sysNames[config.primarySystem]}</strong> está fatigado en <strong>${primaryVal.toFixed(1)}%</strong> (-${deficit}%). Interferencia alta: pérdida de calidad técnica y riesgo de sobreentrenamiento.`
+                    });
+                } else if (primaryVal < config.minReadinessReq) {
+                    const deficit = (100 - primaryVal).toFixed(1);
+                    alerts.push({
+                        level: 'warning',
+                        title: `Recuperación Incompleta: ${config.shortName} (${DAYS_SHORT[session.day]} ${session.slot}h)`,
+                        msg: `El <strong>${sysNames[config.primarySystem]}</strong> aún se encuentra al <strong>${primaryVal.toFixed(1)}%</strong> (-${deficit}%). Conviene espaciar más el estímulo previo.`
+                    });
+                } else if (primaryVal >= 101.0) {
+                    alerts.push({
+                        level: 'optimal',
+                        title: `Sincronización en Supercompensación (${DAYS_SHORT[session.day]} ${session.slot}h)`,
+                        msg: `<strong>${config.shortName}</strong> aplicado con el ${sysNames[config.primarySystem]} exaltado al <strong>${primaryVal.toFixed(1)}%</strong>.`
+                    });
+                }
+            });
+
+            const totalLoad = scheduledSessions.reduce((acc, s) => acc + (s.duration * s.rpe), 0);
+            if (totalLoad > 3200) {
+                alerts.push({
+                    level: 'warning',
+                    title: `Carga Semanal Elevada (${totalLoad} UA)`,
+                    msg: `El volumen/intensidad acumulado supera las 3200 UA. Planificá un microciclo de descarga posterior.`
+                });
+            }
+
+            if (alerts.length === 0) {
+                alerts.push({
+                    level: 'good',
+                    title: 'Distribución Heterocrónica Equilibrada',
+                    msg: 'Sin choques de fatiga aguda (<92%). Las sesiones respetan los tiempos de recuperación entre sistemas.'
+                });
+            }
+
+            alerts.forEach(a => {
+                const styles = {
+                    danger: 'bg-rose-950/45 border-rose-500/40 text-rose-200',
+                    warning: 'bg-amber-950/45 border-amber-500/40 text-amber-200',
+                    optimal: 'bg-emerald-950/45 border-emerald-500/40 text-emerald-200',
+                    good: 'bg-sky-950/45 border-sky-500/40 text-sky-200'
+                };
+                const badgeIcons = {
+                    danger: '⚠️',
+                    warning: '⚡',
+                    optimal: '🎯',
+                    good: '✅'
+                };
+                alertsContainer.innerHTML += `
+                    <div class="p-3 rounded-xl border ${styles[a.level]} leading-relaxed">
+                        <div class="font-bold flex items-center gap-1.5 mb-0.5">
+                            <span>${badgeIcons[a.level]}</span>
+                            <span>${a.title}</span>
+                        </div>
+                        <p class="opacity-90 text-[11.5px]">${a.msg}</p>
+                    </div>
+                `;
+            });
+
+            const findBestWindow = (series) => {
+                let maxVal = -Infinity;
+                let maxIdx = -1;
+                const firstSessionHour = sortedSessions[0].day * 24 + sortedSessions[0].slot;
+
+                series.forEach((val, i) => {
+                    if (simData.timelineHours[i] > firstSessionHour && val > maxVal) {
+                        maxVal = val;
+                        maxIdx = i;
+                    }
+                });
+                if (maxIdx === -1 || maxVal <= 100.1) return null;
+                return {
+                    val: maxVal,
+                    isPrime: maxVal >= 102.0,
+                    label: simData.labels[maxIdx],
+                    hour: simData.timelineHours[maxIdx]
+                };
+            };
+
+            const sncPeak = findBestWindow(simData.sncSeries);
+            const metPeak = findBestWindow(simData.metSeries);
+            const strPeak = findBestWindow(simData.strSeries);
+
+            updatePeakCards({ sncPeak, metPeak, strPeak });
+
+            const recs = [];
+            if (sncPeak) {
+                recs.push({
+                    color: 'text-sky-400',
+                    border: 'border-sky-500/35 bg-sky-950/25',
+                    title: `${sncPeak.isPrime ? '★ Pico Óptimo (>102%)' : 'Ventana'} SNC: ${sncPeak.label} (+${(sncPeak.val - 100).toFixed(1)}%)`,
+                    desc: 'Momento ideal para prescribir <strong>Fuerza Máxima, Pliometría o Velocidad / Potencia</strong> con máxima tasa de descarga motora.'
+                });
+            }
+            if (metPeak) {
+                recs.push({
+                    color: 'text-emerald-400',
+                    border: 'border-emerald-500/35 bg-emerald-950/25',
+                    title: `${metPeak.isPrime ? '★ Pico Óptimo (>102%)' : 'Ventana'} Metabólica: ${metPeak.label} (+${(metPeak.val - 100).toFixed(1)}%)`,
+                    desc: 'Reservas de glucógeno supercompensadas. Óptimo para <strong>Pasadas VAM / Glucolítico (Z4-Z5)</strong>.'
+                });
+            }
+            if (strPeak) {
+                recs.push({
+                    color: 'text-amber-400',
+                    border: 'border-amber-500/35 bg-amber-950/25',
+                    title: `${strPeak.isPrime ? '★ Pico Óptimo (>102%)' : 'Ventana'} Estructural: ${strPeak.label} (+${(strPeak.val - 100).toFixed(1)}%)`,
+                    desc: 'Tejido conectivo y miofibrillas reparados. Apto para <strong>Fuerza Resistencia / Circuito o carga mecánica</strong>.'
+                });
+            }
+
+            if (recs.length === 0) {
+                recsContainer.innerHTML = `
+                    <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 text-slate-300">
+                        Los estímulos acumulados mantienen los sistemas en fase de carga/recuperación durante esta semana. Las ondas de supercompensación (&gt;102%) se proyectan hacia el inicio del siguiente microciclo.
+                    </div>`;
+            } else {
+                recs.forEach(r => {
+                    recsContainer.innerHTML += `
+                        <div class="p-3 rounded-xl border ${r.border} leading-relaxed">
+                            <div class="font-bold ${r.color} mb-0.5">${r.title}</div>
+                            <p class="text-slate-300 text-[11.5px]">${r.desc}</p>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function updatePeakCards(peaks) {
+            const elSnc = document.getElementById('peak-snc');
+            const elMet = document.getElementById('peak-met');
+            const elStr = document.getElementById('peak-str');
+
+            if (!peaks) {
+                elSnc.textContent = '--';
+                elMet.textContent = '--';
+                elStr.textContent = '--';
+                return;
+            }
+
+            elSnc.textContent = peaks.sncPeak ? `${peaks.sncPeak.label} (${peaks.sncPeak.val.toFixed(1)}%)` : 'En recuperación';
+            elMet.textContent = peaks.metPeak ? `${peaks.metPeak.label} (${peaks.metPeak.val.toFixed(1)}%)` : 'En recuperación';
+            elStr.textContent = peaks.strPeak ? `${peaks.strPeak.label} (${peaks.strPeak.val.toFixed(1)}%)` : 'En recuperación';
+        }
+
+        function renderChart() {
+            const simData = calculateSimulationData();
+            runDiagnostics(simData);
+
+            const ctx = document.getElementById('supercompChart').getContext('2d');
+
+            const supercompZonePlugin = {
+                id: 'supercompZone',
+                beforeDraw: (chart) => {
+                    const { ctx, chartArea: { top, bottom, left, right }, scales: { y } } = chart;
+                    if (!y) return;
+                    const y100 = y.getPixelForValue(100);
+                    const y102 = y.getPixelForValue(102);
+
+                    ctx.save();
+                    if (y100 > top) {
+                        const grad = ctx.createLinearGradient(0, top, 0, y100);
+                        grad.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
+                        grad.addColorStop(1, 'rgba(14, 165, 233, 0.04)');
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(left, top, right - left, y100 - top);
+                    }
+
+                    if (y102 > top && y102 < y100) {
+                        ctx.beginPath();
+                        ctx.setLineDash([3, 5]);
+                        ctx.lineWidth = 1;
+                        ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+                        ctx.moveTo(left, y102);
+                        ctx.lineTo(right, y102);
+                        ctx.stroke();
+                    }
+
+                    const y92 = y.getPixelForValue(92);
+                    if (y92 < bottom) {
+                        ctx.fillStyle = 'rgba(244, 63, 94, 0.06)';
+                        ctx.fillRect(left, y92, right - left, bottom - y92);
+                    }
+
+                    ctx.beginPath();
+                    ctx.setLineDash([6, 6]);
+                    ctx.lineWidth = 1.6;
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+                    ctx.moveTo(left, y100);
+                    ctx.lineTo(right, y100);
+                    ctx.stroke();
+
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.fillText('100% BASAL', left + 8, y100 - 6);
+
+                    ctx.fillStyle = 'rgba(52, 211, 153, 0.75)';
+                    ctx.fillText('ZONA SUPERCOMPENSACIÓN (>100%)', right - 195, top + 14);
+                    ctx.restore();
+                }
+            };
+
+            if (chartInstance) {
+                chartInstance.data.labels = simData.labels;
+                chartInstance.data.datasets[0].data = simData.sncSeries;
+                chartInstance.data.datasets[1].data = simData.metSeries;
+                chartInstance.data.datasets[2].data = simData.strSeries;
+                chartInstance.update();
+                return;
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: simData.labels,
+                    datasets: [
+                        {
+                            label: 'Sistema Nervioso (SNC)',
+                            data: simData.sncSeries,
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                            borderWidth: 2.8,
+                            tension: 0.35,
+                            pointRadius: 2.5,
+                            pointBackgroundColor: '#38bdf8',
+                            pointHoverRadius: 5.5,
+                            pointHoverBackgroundColor: '#38bdf8',
+                            pointHoverBorderColor: '#060b14',
+                            pointHoverBorderWidth: 2
+                        },
+                        {
+                            label: 'Sistema Metabólico',
+                            data: simData.metSeries,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            borderWidth: 2.8,
+                            tension: 0.35,
+                            pointRadius: 2.5,
+                            pointBackgroundColor: '#10b981',
+                            pointHoverRadius: 5.5,
+                            pointHoverBackgroundColor: '#10b981',
+                            pointHoverBorderColor: '#060b14',
+                            pointHoverBorderWidth: 2
+                        },
+                        {
+                            label: 'Sistema Estructural',
+                            data: simData.strSeries,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                            borderWidth: 2.5,
+                            borderDash: [4, 2],
+                            tension: 0.35,
+                            pointRadius: 2.5,
+                            pointBackgroundColor: '#f59e0b',
+                            pointHoverRadius: 5.5,
+                            pointHoverBackgroundColor: '#f59e0b',
+                            pointHoverBorderColor: '#060b14',
+                            pointHoverBorderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.96)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            borderColor: 'rgba(56, 189, 248, 0.35)',
+                            borderWidth: 1,
+                            padding: 12,
+                            cornerRadius: 12,
+                            titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y;
+                                    let status = 'Basal';
+                                    if (val >= 102.0) status = 'Pico Óptimo ↑↑';
+                                    else if (val >= 100.3) status = 'Supercompensación ↑';
+                                    else if (val < 92.0) status = 'Fatiga Aguda (<92%) ↓';
+                                    else if (val < 99.6) status = 'Recuperación ↻';
+                                    return ` ${context.dataset.label}: ${val.toFixed(1)}% [${status}]`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(30, 41, 59, 0.55)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'Inter', size: 11 },
+                                maxRotation: 0,
+                                autoSkip: false,
+                                callback: function(val, index) {
+                                    if (index % 2 === 0) {
+                                        return this.getLabelForValue(val);
+                                    }
+                                    return '';
+                                }
+                            }
+                        },
+                        y: {
+                            min: 80,
+                            max: 106,
+                            grid: {
+                                color: 'rgba(30, 41, 59, 0.55)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'Inter', size: 11 },
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [supercompZonePlugin]
+            });
+        }
+
+        function renderSessionsList() {
+            const listEl = document.getElementById('sessions-list');
+            const countEl = document.getElementById('session-count');
+            const totalLoadEl = document.getElementById('total-weekly-load');
+
+            scheduledSessions.sort((a, b) => (a.day * 24 + a.slot) - (b.day * 24 + b.slot));
+
+            countEl.textContent = scheduledSessions.length;
+            const totalUA = scheduledSessions.reduce((sum, s) => sum + (s.duration * s.rpe), 0);
+            totalLoadEl.textContent = `Total: ${totalUA} UA`;
+
+            if (scheduledSessions.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 px-4 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">
+                        No hay sesiones programadas en el microciclo.<br>Usá el formulario superior o cargá un escenario de prueba.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            scheduledSessions.forEach(session => {
+                const config = WORKOUT_TYPES[session.type];
+                const ua = session.duration * session.rpe;
+                const timeStr = session.slot < 10 ? `0${session.slot}:00` : `${session.slot}:00`;
+
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-slate-800/90 hover:border-sky-500/35 transition group';
+                item.innerHTML = `
+                    <div class="min-w-0 pr-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold text-white">${DAYS_NAMES[session.day]} ${timeStr}</span>
+                            <span class="px-2 py-0.5 text-[10px] font-semibold rounded-md border ${config.badgeClass}">
+                                ${config.shortName}
+                            </span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-3 font-mono">
+                            <span>⏱ ${session.duration} min</span>
+                            <span>🔥 RPE ${session.rpe}</span>
+                            <span class="text-emerald-300 font-semibold">⚡ ${ua} UA</span>
+                        </div>
+                    </div>
+                    <button onclick="deleteSession('${session.id}')" title="Eliminar sesión" class="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition cursor-pointer shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function deleteSession(id) {
+            scheduledSessions = scheduledSessions.filter(s => s.id !== id);
+            renderSessionsList();
+            renderChart();
+        }
+
+        function updateFormPreview() {
+            const dur = parseInt(document.getElementById('input-duration').value, 10);
+            const rpe = parseInt(document.getElementById('input-rpe').value, 10);
+            const typeKey = document.getElementById('input-type').value;
+
+            document.getElementById('val-duration').textContent = `${dur} min`;
+            document.getElementById('val-rpe').textContent = `${rpe} / 10`;
+            document.getElementById('preview-ua-badge').textContent = `Carga: ${dur * rpe} UA`;
+            document.getElementById('type-description').textContent = WORKOUT_TYPES[typeKey].description;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('input-duration').addEventListener('input', updateFormPreview);
+            document.getElementById('input-rpe').addEventListener('input', updateFormPreview);
+            document.getElementById('input-type').addEventListener('change', updateFormPreview);
+
+            document.getElementById('session-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const day = parseInt(document.getElementById('input-day').value, 10);
+                const slot = parseInt(document.getElementById('input-slot').value, 10);
+                const type = document.getElementById('input-type').value;
+                const duration = parseInt(document.getElementById('input-duration').value, 10);
+                const rpe = parseInt(document.getElementById('input-rpe').value, 10);
+
+                scheduledSessions.push({
+                    id: 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                    day,
+                    slot,
+                    type,
+                    duration,
+                    rpe
+                });
+
+                renderSessionsList();
+                renderChart();
+            });
+
+            document.getElementById('btn-scenario-a').addEventListener('click', () => {
+                scheduledSessions = SCENARIO_A_INTERFERENCE.map(s => ({ ...s }));
+                renderSessionsList();
+                renderChart();
+            });
+
+            document.getElementById('btn-scenario-b').addEventListener('click', () => {
+                scheduledSessions = SCENARIO_B_OPTIMAL.map(s => ({ ...s }));
+                renderSessionsList();
+                renderChart();
+            });
+
+            document.getElementById('btn-clear-week').addEventListener('click', () => {
+                scheduledSessions = [];
+                renderSessionsList();
+                renderChart();
+            });
+
+            document.querySelectorAll('.toggle-curve').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!chartInstance) return;
+                    const dsIndex = parseInt(btn.getAttribute('data-dataset'), 10);
+                    const isVisible = chartInstance.isDatasetVisible(dsIndex);
+                    if (isVisible) {
+                        chartInstance.hide(dsIndex);
+                        btn.classList.add('opacity-40');
+                    } else {
+                        chartInstance.show(dsIndex);
+                        btn.classList.remove('opacity-40');
+                    }
+                });
+            });
+
+            const modal = document.getElementById('theory-modal');
+            document.getElementById('btn-theory').addEventListener('click', () => modal.classList.remove('hidden'));
+            document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.add('hidden');
+            });
+
+            updateFormPreview();
+            scheduledSessions = SCENARIO_B_OPTIMAL.map(s => ({ ...s }));
+            renderSessionsList();
+            renderChart();
+        });
+    </script>
+</body>
+</html>
