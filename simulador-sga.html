@@ -12,7 +12,7 @@
     <!-- Google Fonts: Inter & Barlow Semi Condensed -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Montserrat:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -21,6 +21,7 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         condensed: ['"Barlow Semi Condensed"', 'sans-serif'],
+                        brand: ['Montserrat', 'sans-serif'],
                     },
                     colors: {
                         darkbg: '#060b14',
@@ -113,20 +114,35 @@
     <!-- Navbar / Header -->
     <header class="border-b border-sky-500/15 bg-[#060b14]/90 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-            <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="px-3 py-0.5 text-xs font-extrabold tracking-wider uppercase rounded-full bg-gradient-to-r from-sky-500/20 to-emerald-500/20 text-sky-300 border border-sky-400/35 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 animate-pulse"></span>
-                        E-TRAIN | Profe Eloy
-                    </span>
-                    <span class="text-xs text-slate-400 font-medium">Laboratorio Abierto de Fisiología y Planificación — E-TRAIN</span>
+            <div class="flex items-start gap-3.5">
+                <!-- Logo E-TRAIN -->
+                <a href="./index.html" class="shrink-0 mt-0.5 group" title="Volver a E-TRAIN">
+                    <img
+                        src="./logo.png"
+                        alt="Logo E-TRAIN"
+                        class="h-12 sm:h-14 w-auto object-contain rounded-xl transition-transform group-hover:scale-105"
+                        onerror="this.style.display='none'; document.getElementById('logoLabFallback').style.display='flex';"
+                    />
+                    <div id="logoLabFallback" style="display: none;" class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 items-center justify-center shadow-lg shadow-sky-500/20">
+                        <span class="font-brand italic font-extrabold text-white text-xl">E</span>
+                    </div>
+                </a>
+
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="px-3 py-0.5 text-xs font-extrabold tracking-wider uppercase rounded-full bg-gradient-to-r from-sky-500/20 to-emerald-500/20 text-sky-300 border border-sky-400/35 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 animate-pulse"></span>
+                            E-TRAIN | Profe Eloy
+                        </span>
+                        <span class="text-xs text-slate-400 font-medium">Laboratorio Abierto de Fisiología y Planificación</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight mt-1.5 text-white">
+                        Simulador de <span class="gradient-text">Supercompensación y Heterocronismo (SGA)</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
+                        Modelado dinámico del Síndrome General de Adaptación e interferencia concurrente entre los sistemas <strong class="text-sky-400">Nervioso (SNC)</strong>, <strong class="text-emerald-400">Metabólico</strong> y <strong class="text-amber-400">Estructural</strong>.
+                    </p>
                 </div>
-                <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight mt-1.5 text-white">
-                    Simulador de <span class="gradient-text">Supercompensación y Heterocronismo (SGA)</span>
-                </h1>
-                <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
-                    Modelado dinámico del Síndrome General de Adaptación e interferencia concurrente entre los sistemas <strong class="text-sky-400">Nervioso (SNC)</strong>, <strong class="text-emerald-400">Metabólico</strong> y <strong class="text-amber-400">Estructural</strong>.
-                </p>
             </div>
 
             <!-- Action & Preset Buttons -->
