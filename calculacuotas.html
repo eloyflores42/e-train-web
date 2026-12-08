@@ -318,6 +318,13 @@
       font-weight: 600;
     }
 
+    .field-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin: -2px 0 10px;
+      opacity: 0.9;
+    }
+
     input[type="text"],
     input[type="number"],
     input[type="tel"],
@@ -795,9 +802,10 @@
 
     <!-- 3. Descuentos y premios -->
     <section class="card discounts-block" id="discountsBlock">
-      <h2 class="card-title">3. Legado Oxígeno 4 y Constancia</h2>
+      <h2 class="card-title">3. Descuento por Antigüedad y Constancia</h2>
 
-      <label class="field-label">Antigüedad — Legado Oxígeno 4</label>
+      <label class="field-label">Descuento por Antigüedad</label>
+      <div class="field-sub">Reconocimiento progresivo al tiempo entrenando juntos, desde los 3 meses hasta los 5 años.</div>
       <div class="grid-tiers" id="tiersGrid"></div>
 
       <label class="toggle-card" id="constanciaCard" for="constanciaCheck">
@@ -905,7 +913,7 @@
       { id: "etrain-pro", name: "E-TRAIN PRO", price: 100000 }
     ];
 
-    const LEGADO_TIERS = [
+    const ANTIGUEDAD_TIERS = [
       { pct: 0, label: "0%", time: "< 3 meses" },
       { pct: 5, label: "5%", time: "3 meses" },
       { pct: 7.5, label: "7,5%", time: "6 meses" },
@@ -926,8 +934,8 @@
       planName: "E-RUN General",
       basePrice: 40000,
       mode: "regular",
-      legadoPct: 0,
-      legadoTime: "< 3 meses",
+      antiguedadPct: 0,
+      antiguedadTime: "< 3 meses",
       constancia: false,
       stackRule: "direct",
       roundStep: 500
@@ -1046,23 +1054,23 @@
       return Math.round(value / step) * step;
     }
 
-    function computeRegular(base, legadoPct, hasConstancia, stackRule, roundStep) {
+    function computeRegular(base, antiguedadPct, hasConstancia, stackRule, roundStep) {
       const constPct = hasConstancia ? 10 : 0;
-      let legadoDisc = 0;
+      let antiguedadDisc = 0;
       let constDisc = 0;
       let exact = base;
       let effectivePct = 0;
 
       if (stackRule === "direct") {
-        effectivePct = legadoPct + constPct;
-        legadoDisc = base * (legadoPct / 100);
+        effectivePct = antiguedadPct + constPct;
+        antiguedadDisc = base * (antiguedadPct / 100);
         constDisc = base * (constPct / 100);
-        exact = base - legadoDisc - constDisc;
+        exact = base - antiguedadDisc - constDisc;
       } else {
-        legadoDisc = base * (legadoPct / 100);
-        const afterLegado = base - legadoDisc;
-        constDisc = afterLegado * (constPct / 100);
-        exact = afterLegado - constDisc;
+        antiguedadDisc = base * (antiguedadPct / 100);
+        const afterAntiguedad = base - antiguedadDisc;
+        constDisc = afterAntiguedad * (constPct / 100);
+        exact = afterAntiguedad - constDisc;
         effectivePct = base > 0 ? ((base - exact) / base) * 100 : 0;
       }
 
@@ -1071,9 +1079,9 @@
 
       return {
         base,
-        legadoPct,
+        antiguedadPct,
         constPct,
-        legadoDisc,
+        antiguedadDisc,
         constDisc,
         totalDisc: base - exact,
         effectivePct,
@@ -1107,16 +1115,16 @@
 
     function renderTiers() {
       els.tiersGrid.innerHTML = "";
-      LEGADO_TIERS.forEach((tier) => {
+      ANTIGUEDAD_TIERS.forEach((tier) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "tier-btn" + (state.legadoPct === tier.pct ? " active" : "");
+        btn.className = "tier-btn" + (state.antiguedadPct === tier.pct ? " active" : "");
         btn.innerHTML =
           '<span class="tier-pct">' + tier.label + "</span>" +
           '<span class="tier-time">' + tier.time + "</span>";
         btn.addEventListener("click", () => {
-          state.legadoPct = tier.pct;
-          state.legadoTime = tier.time;
+          state.antiguedadPct = tier.pct;
+          state.antiguedadTime = tier.time;
           renderTiers();
           updateAll();
         });
@@ -1167,8 +1175,8 @@
         lines.push("Te paso el detalle de tu cuota de *" + month + "* en *E-TRAIN | Profe Eloy*:");
         lines.push("");
         lines.push("• *Plan:* " + state.planName + " (Base " + formatARS(calc.base) + ")");
-        if (calc.legadoPct > 0) {
-          lines.push("• *Legado Oxígeno 4 (" + formatPct(calc.legadoPct) + " — " + state.legadoTime + "):* -" + formatARS(calc.legadoDisc));
+        if (calc.antiguedadPct > 0) {
+          lines.push("• *Descuento por Antigüedad (" + formatPct(calc.antiguedadPct) + " — " + state.antiguedadTime + " entrenando juntos):* -" + formatARS(calc.antiguedadDisc));
         }
         if (calc.constPct > 0) {
           lines.push("• *Bono de Constancia (10%):* -" + formatARS(calc.constDisc));
@@ -1209,7 +1217,7 @@
       els.refRuleNote.textContent = "Regla activa: " + ruleText + " · " + roundText;
 
       let thead = "<thead><tr><th>Plan</th>";
-      LEGADO_TIERS.forEach((t) => {
+      ANTIGUEDAD_TIERS.forEach((t) => {
         thead += "<th>" + t.label + "</th>";
       });
       thead += '<th class="max-col">20% + 10%</th></tr></thead>';
@@ -1217,7 +1225,7 @@
       let tbody = "<tbody>";
       PLANS.forEach((p) => {
         tbody += "<tr><td>" + p.name + "</td>";
-        LEGADO_TIERS.forEach((t) => {
+        ANTIGUEDAD_TIERS.forEach((t) => {
           const r = computeRegular(p.price, t.pct, false, state.stackRule, state.roundStep);
           tbody += "<td>" + formatARS(r.finalAmount) + "</td>";
         });
@@ -1237,10 +1245,10 @@
       els.constanciaCard.classList.toggle("active", state.constancia && !isPromo);
 
       if (state.mode === "promo3x2") {
-        els.promoAlert.textContent = "Promo 3x2 activa: pagás 2 meses y el 3° es gratis. No acumula Legado Oxígeno 4 ni Bono de Constancia durante el trimestre.";
+        els.promoAlert.textContent = "Promo 3x2 activa: pagás 2 meses y el 3° es gratis. No acumula Descuento por Antigüedad ni Bono de Constancia durante el trimestre.";
         els.promoAlert.classList.add("visible");
       } else if (state.mode === "promo2x1") {
-        els.promoAlert.textContent = "Promo 2x1 activa: 2 ingresos nuevos pagan 1 sola cuota el 1° mes. No acumula Legado Oxígeno 4 ni Bono de Constancia.";
+        els.promoAlert.textContent = "Promo 2x1 activa: 2 ingresos nuevos pagan 1 sola cuota el 1° mes. No acumula Descuento por Antigüedad ni Bono de Constancia.";
         els.promoAlert.classList.add("visible");
       } else {
         els.promoAlert.classList.remove("visible");
@@ -1250,16 +1258,16 @@
       const rows = [];
 
       if (state.mode === "regular") {
-        calc = computeRegular(base, state.legadoPct, state.constancia, state.stackRule, state.roundStep);
+        calc = computeRegular(base, state.antiguedadPct, state.constancia, state.stackRule, state.roundStep);
         els.totalLabel.textContent = "Cuota mensual a abonar";
         els.totalAmount.textContent = formatARS(calc.finalAmount);
         els.subMetric.style.display = "none";
 
         rows.push({ label: "Cuota base (" + state.planName + ")", val: formatARS(calc.base) });
-        if (calc.legadoPct > 0) {
+        if (calc.antiguedadPct > 0) {
           rows.push({
-            label: "Legado Oxígeno 4 (" + formatPct(calc.legadoPct) + " · " + state.legadoTime + ")",
-            val: "-" + formatARS(calc.legadoDisc),
+            label: "Descuento por Antigüedad (" + formatPct(calc.antiguedadPct) + " · " + state.antiguedadTime + ")",
+            val: "-" + formatARS(calc.antiguedadDisc),
             cls: "discount"
           });
         }
