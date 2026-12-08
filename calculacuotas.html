@@ -325,6 +325,23 @@
       opacity: 0.9;
     }
 
+    .bank-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed var(--border);
+    }
+
+    .bank-box-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--emerald);
+      margin: 0 0 8px;
+    }
+
     input[type="text"],
     input[type="number"],
     input[type="tel"],
@@ -590,11 +607,11 @@
 
     /* WhatsApp */
     textarea#waPreview {
-      min-height: 165px;
+      min-height: 195px;
       resize: vertical;
       font-size: 0.86rem;
       line-height: 1.45;
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .actions {
@@ -865,19 +882,36 @@
           <select id="monthSelect"></select>
         </div>
       </div>
-      <div class="field-row two-col">
-        <div>
-          <label class="field-label" for="aliasInput">Alias / CBU (se guarda en tu celu)</label>
-          <input type="text" id="aliasInput" placeholder="Ej: profe.eloy.mp" />
-        </div>
+      <div class="field-row">
         <div>
           <label class="field-label" for="phoneInput">WhatsApp del atleta (opcional)</label>
           <input type="tel" id="phoneInput" placeholder="Ej: 2235123456" inputmode="tel" />
         </div>
       </div>
 
+      <!-- Datos bancarios locales -->
+      <div class="bank-box">
+        <div class="bank-box-title">Datos de transferencia (se guardan solo en tu dispositivo)</div>
+        <div class="field-row two-col" style="margin-bottom: 10px;">
+          <div>
+            <label class="field-label" for="aliasInput">Alias</label>
+            <input type="text" id="aliasInput" placeholder="Ej: profe.eloy.mp" />
+          </div>
+          <div>
+            <label class="field-label" for="cbuInput">CBU / CVU</label>
+            <input type="text" id="cbuInput" placeholder="22 dígitos" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="holderInput">Titular / Banco o Billetera</label>
+            <input type="text" id="holderInput" placeholder="Ej: Eloy Flores — Mercado Pago" />
+          </div>
+        </div>
+      </div>
+
       <textarea id="waPreview" aria-label="Vista previa del mensaje de WhatsApp"></textarea>
-      <div class="helper-text">Podés editar el texto libremente antes de copiar o enviar.</div>
+      <div class="helper-text">Si dejás vacío algún dato bancario, esa línea se omite del mensaje. Podés editar el texto antes de enviar.</div>
 
       <div class="actions">
         <button type="button" class="btn btn-secondary" id="copyBtn">Copiar mensaje</button>
@@ -900,9 +934,11 @@
   <script>
     // === CONFIGURACIÓN DEL PIN ===
     // Cambiá "2026" por el PIN numérico que quieras usar.
-    const ACCESS_PIN = "1453";
+    const ACCESS_PIN = "2026";
     const STORAGE_KEY_UNLOCK = "etrain_calc_unlocked_v1";
     const STORAGE_KEY_ALIAS = "etrain_calc_alias_v1";
+    const STORAGE_KEY_CBU = "etrain_calc_cbu_v1";
+    const STORAGE_KEY_HOLDER = "etrain_calc_holder_v1";
 
     const PLANS = [
       { id: "erun-gen", name: "E-RUN General", price: 40000 },
@@ -966,8 +1002,10 @@
       breakdown: document.getElementById("breakdown"),
       athleteName: document.getElementById("athleteName"),
       monthSelect: document.getElementById("monthSelect"),
-      aliasInput: document.getElementById("aliasInput"),
       phoneInput: document.getElementById("phoneInput"),
+      aliasInput: document.getElementById("aliasInput"),
+      cbuInput: document.getElementById("cbuInput"),
+      holderInput: document.getElementById("holderInput"),
       waPreview: document.getElementById("waPreview"),
       copyBtn: document.getElementById("copyBtn"),
       waBtn: document.getElementById("waBtn"),
@@ -1151,16 +1189,20 @@
       els.monthSelect.appendChild(nextYearJan);
     }
 
-    function loadSavedAlias() {
+    function loadSavedBankData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY_ALIAS);
-        if (saved) els.aliasInput.value = saved;
+        const savedAlias = localStorage.getItem(STORAGE_KEY_ALIAS);
+        const savedCbu = localStorage.getItem(STORAGE_KEY_CBU);
+        const savedHolder = localStorage.getItem(STORAGE_KEY_HOLDER);
+        if (savedAlias) els.aliasInput.value = savedAlias;
+        if (savedCbu) els.cbuInput.value = savedCbu;
+        if (savedHolder) els.holderInput.value = savedHolder;
       } catch (e) {}
     }
 
-    function saveAlias(val) {
+    function saveLocalField(key, val) {
       try {
-        localStorage.setItem(STORAGE_KEY_ALIAS, val);
+        localStorage.setItem(key, val);
       } catch (e) {}
     }
 
@@ -1169,6 +1211,8 @@
       const greeting = name ? "¡Hola " + name + "! 👋" : "¡Hola! 👋";
       const month = els.monthSelect.value;
       const alias = els.aliasInput.value.trim();
+      const cbu = els.cbuInput.value.trim();
+      const holder = els.holderInput.value.trim();
       const lines = [greeting, ""];
 
       if (state.mode === "regular") {
@@ -1202,9 +1246,15 @@
       }
 
       lines.push("📅 *Vencimiento:* del 1 al 10 del mes.");
-      if (alias) {
-        lines.push("💳 *Alias / CBU:* `" + alias + "`");
+
+      if (alias || cbu || holder) {
+        lines.push("");
+        lines.push("*Datos para transferir:*");
+        if (alias) lines.push("💳 *Alias:* `" + alias + "`");
+        if (cbu) lines.push("🏦 *CBU / CVU:* `" + cbu + "`");
+        if (holder) lines.push("👤 *Titular:* " + holder);
       }
+
       lines.push("");
       lines.push("Cuando realices la transferencia, mandame el comprobante por acá. ¡A seguir entrenando! 💪");
 
@@ -1379,8 +1429,19 @@
 
     els.athleteName.addEventListener("input", updateAll);
     els.monthSelect.addEventListener("change", updateAll);
+
     els.aliasInput.addEventListener("input", (e) => {
-      saveAlias(e.target.value);
+      saveLocalField(STORAGE_KEY_ALIAS, e.target.value);
+      updateAll();
+    });
+
+    els.cbuInput.addEventListener("input", (e) => {
+      saveLocalField(STORAGE_KEY_CBU, e.target.value);
+      updateAll();
+    });
+
+    els.holderInput.addEventListener("input", (e) => {
+      saveLocalField(STORAGE_KEY_HOLDER, e.target.value);
       updateAll();
     });
 
@@ -1411,7 +1472,7 @@
     // Init
     checkSavedUnlock();
     initMonths();
-    loadSavedAlias();
+    loadSavedBankData();
     renderPlans();
     renderTiers();
     updateAll();
