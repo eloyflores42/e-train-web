@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#070d19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CalculaCuotas" />
+  <link rel="manifest" href="./manifest-calculacuotas.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <title>CalculaCuotas — E-TRAIN | Profe Eloy</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #162238;
+      --border: #23334f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #0d2137 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+    }
+
+    /* Pantalla de bloqueo por PIN */
+    .pin-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top right, #0d2137 0%, var(--bg) 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .pin-screen.hidden {
+      display: none;
+    }
+
+    .pin-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .pin-logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .pin-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .pin-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 14px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 8px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .pin-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .pin-input.error {
+      border-color: var(--danger);
+      animation: shake 0.25s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .pin-error-msg {
+      min-height: 18px;
+      font-size: 0.8rem;
+      color: #fca5a5;
+      margin-bottom: 10px;
+    }
+
+    .pin-submit {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      background: var(--emerald);
+      color: #04130d;
+      cursor: pointer;
+    }
+
+    .pin-submit:active {
+      transform: scale(0.98);
+    }
+
+    /* App principal */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .container.hidden {
+      display: none;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-private {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .btn-lock {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-lock:hover {
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--cyan);
+      margin: 0 0 12px;
+    }
+
+    .grid-plans {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-plans {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .plan-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 10px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .plan-btn:hover {
+      border-color: var(--cyan);
+    }
+
+    .plan-btn.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 1px var(--emerald) inset;
+    }
+
+    .plan-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .plan-price {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .plan-btn.active .plan-price {
+      color: #a7f3d0;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .field-row.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin: -2px 0 10px;
+      opacity: 0.9;
+    }
+
+    .bank-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed var(--border);
+    }
+
+    .bank-box-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--emerald);
+      margin: 0 0 8px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--emerald);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--emerald);
+      color: #04130d;
+      border-color: var(--emerald);
+    }
+
+    .promo-alert {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 0.82rem;
+    }
+
+    .promo-alert.visible {
+      display: block;
+    }
+
+    .discounts-block.locked {
+      opacity: 0.42;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .grid-tiers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .tier-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .tier-btn:hover {
+      border-color: var(--cyan);
+    }
+
+    .tier-btn.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 1px var(--emerald) inset;
+    }
+
+    .tier-pct {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tier-btn.active .tier-pct {
+      color: var(--emerald);
+    }
+
+    .tier-time {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .toggle-card.active {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .toggle-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .toggle-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-sw {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider-sw::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider-sw {
+      background: var(--emerald);
+    }
+
+    .switch input:checked + .slider-sw::before {
+      transform: translateX(20px);
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .rules-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .seg-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Resultado */
+    .result-card {
+      background: linear-gradient(145deg, #0d2137 0%, #0f172a 65%);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .total-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .total-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .total-amount {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: var(--emerald);
+      letter-spacing: -0.5px;
+    }
+
+    .sub-metric {
+      font-size: 0.84rem;
+      color: var(--cyan);
+      margin-top: -6px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .breakdown {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .bd-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+    }
+
+    .bd-row strong {
+      color: var(--text);
+    }
+
+    .bd-row.discount strong {
+      color: var(--emerald);
+    }
+
+    /* WhatsApp */
+    textarea#waPreview {
+      min-height: 195px;
+      resize: vertical;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      margin-top: 12px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #04130d;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .helper-text {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Tabla de referencia */
+    details.ref-details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    details.ref-details summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--cyan);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.ref-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.ref-details summary::after {
+      content: "+";
+      font-size: 1.1rem;
+      color: var(--emerald);
+    }
+
+    details.ref-details[open] summary::after {
+      content: "−";
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      font-weight: 700;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    td.max-col, th.max-col {
+      color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--emerald);
+      color: #04130d;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pantalla de PIN -->
+  <div class="pin-screen" id="pinScreen">
+    <form class="pin-card" id="pinForm" autocomplete="off">
+      <div class="pin-logo">E-TRAIN | CalculaCuotas</div>
+      <div class="pin-sub">Acceso restringido — Profe Eloy</div>
+      <input
+        type="password"
+        id="pinInput"
+        class="pin-input"
+        placeholder="••••"
+        inputmode="numeric"
+        maxlength="8"
+        autofocus
+        required
+      />
+      <label class="remember-row" for="rememberDevice">
+        <input type="checkbox" id="rememberDevice" checked />
+        <span>Recordar este dispositivo</span>
+      </label>
+      <div class="pin-error-msg" id="pinError"></div>
+      <button type="submit" class="pin-submit">Ingresar</button>
+    </form>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="container hidden" id="appContainer">
+    <header>
+      <div class="brand">
+        <div class="brand-title">E-TRAIN | CalculaCuotas</div>
+        <div class="brand-sub">Uso interno — Profe Eloy</div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-private">Privado</span>
+        <button type="button" class="btn-lock" id="lockBtn" title="Bloquear calculadora">Bloquear</button>
+      </div>
+    </header>
+
+    <!-- 1. Plan y valor base -->
+    <section class="card">
+      <h2 class="card-title">1. Plan y cuota base</h2>
+      <div class="grid-plans" id="plansGrid"></div>
+      <div class="field-row two-col">
+        <div>
+          <label class="field-label" for="planNameInput">Nombre del plan</label>
+          <input type="text" id="planNameInput" value="E-RUN General" />
+        </div>
+        <div>
+          <label class="field-label" for="basePriceInput">Valor mensual base (ARS)</label>
+          <input type="number" id="basePriceInput" min="0" step="500" value="40000" inputmode="numeric" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Modalidad -->
+    <section class="card">
+      <h2 class="card-title">2. Modalidad de cobro</h2>
+      <div class="segmented" id="modeSelector">
+        <button type="button" class="seg-btn active" data-mode="regular">Cuota Mensual</button>
+        <button type="button" class="seg-btn" data-mode="promo3x2">Promo 3x2</button>
+        <button type="button" class="seg-btn" data-mode="promo2x1">Promo 2x1</button>
+      </div>
+      <div class="promo-alert" id="promoAlert"></div>
+    </section>
+
+    <!-- 3. Descuentos y premios -->
+    <section class="card discounts-block" id="discountsBlock">
+      <h2 class="card-title">3. Descuento por Antigüedad y Constancia</h2>
+
+      <label class="field-label">Descuento por Antigüedad</label>
+      <div class="field-sub">Reconocimiento progresivo al tiempo entrenando juntos, desde los 3 meses hasta los 5 años.</div>
+      <div class="grid-tiers" id="tiersGrid"></div>
+
+      <label class="toggle-card" id="constanciaCard" for="constanciaCheck">
+        <div>
+          <div class="toggle-title">Bono de Constancia / Cumplimiento (10%)</div>
+          <div class="toggle-desc">≥ 90% sesiones completadas el mes anterior + RPE en la app</div>
+        </div>
+        <span class="switch">
+          <input type="checkbox" id="constanciaCheck" />
+          <span class="slider-sw"></span>
+        </span>
+      </label>
+    </section>
+
+    <!-- 4. Reglas de cálculo -->
+    <section class="card">
+      <h2 class="card-title">4. Reglas de cálculo y redondeo</h2>
+      <div class="rules-grid">
+        <div>
+          <label class="field-label">Acumulación de descuentos</label>
+          <div class="seg-2" id="stackSelector">
+            <button type="button" class="seg-btn active" data-stack="direct">Suma directa</button>
+            <button type="button" class="seg-btn" data-stack="cascade">En cascada</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Redondeo final</label>
+          <div class="segmented" id="roundSelector">
+            <button type="button" class="seg-btn active" data-round="500">$500</button>
+            <button type="button" class="seg-btn" data-round="1000">$1.000</button>
+            <button type="button" class="seg-btn" data-round="0">Exacto</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Resultado -->
+    <section class="card result-card">
+      <div class="total-header">
+        <span class="total-label" id="totalLabel">Cuota final a abonar</span>
+        <span class="total-amount" id="totalAmount">$40.000</span>
+      </div>
+      <div class="sub-metric" id="subMetric" style="display: none;"></div>
+      <div class="breakdown" id="breakdown"></div>
+    </section>
+
+    <!-- 6. Mensaje WhatsApp -->
+    <section class="card">
+      <h2 class="card-title">5. Mensaje para WhatsApp</h2>
+      <div class="field-row two-col" style="margin-bottom: 10px;">
+        <div>
+          <label class="field-label" for="athleteName">Nombre del atleta (opcional)</label>
+          <input type="text" id="athleteName" placeholder="Ej: Lucas" />
+        </div>
+        <div>
+          <label class="field-label" for="monthSelect">Mes de cuota</label>
+          <select id="monthSelect"></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label class="field-label" for="phoneInput">WhatsApp del atleta (opcional)</label>
+          <input type="tel" id="phoneInput" placeholder="Ej: 2235123456" inputmode="tel" />
+        </div>
+      </div>
+
+      <!-- Datos bancarios locales -->
+      <div class="bank-box">
+        <div class="bank-box-title">Datos de transferencia (se guardan solo en tu dispositivo)</div>
+        <div class="field-row two-col" style="margin-bottom: 10px;">
+          <div>
+            <label class="field-label" for="aliasInput">Alias</label>
+            <input type="text" id="aliasInput" placeholder="Ej: profe.eloy.mp" />
+          </div>
+          <div>
+            <label class="field-label" for="cbuInput">CBU / CVU</label>
+            <input type="text" id="cbuInput" placeholder="22 dígitos" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="holderInput">Titular / Banco o Billetera</label>
+            <input type="text" id="holderInput" placeholder="Ej: Eloy Flores — Mercado Pago" />
+          </div>
+        </div>
+      </div>
+
+      <textarea id="waPreview" aria-label="Vista previa del mensaje de WhatsApp"></textarea>
+      <div class="helper-text">Si dejás vacío algún dato bancario, esa línea se omite del mensaje. Podés editar el texto antes de enviar.</div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" id="copyBtn">Copiar mensaje</button>
+        <button type="button" class="btn btn-primary" id="waBtn">Enviar por WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- 7. Tabla de referencia -->
+    <details class="ref-details">
+      <summary>Tabla de referencia rápida (todos los planes)</summary>
+      <div class="helper-text" id="refRuleNote"></div>
+      <div class="table-wrap">
+        <table id="refTable"></table>
+      </div>
+    </details>
+  </div>
+
+  <div class="toast" id="toast">Mensaje copiado</div>
+
+  <script>
+    // === CONFIGURACIÓN DEL PIN ===
+    // Cambiá "2026" por el PIN numérico que quieras usar.
+    const ACCESS_PIN = "2026";
+    const STORAGE_KEY_UNLOCK = "etrain_calc_unlocked_v1";
+    const STORAGE_KEY_ALIAS = "etrain_calc_alias_v1";
+    const STORAGE_KEY_CBU = "etrain_calc_cbu_v1";
+    const STORAGE_KEY_HOLDER = "etrain_calc_holder_v1";
+
+    const PLANS = [
+      { id: "erun-gen", name: "E-RUN General", price: 40000 },
+      { id: "eforce", name: "E-FORCE", price: 40000 },
+      { id: "erun-prem", name: "E-RUN Premium", price: 50000 },
+      { id: "etrain-prem", name: "E-TRAIN Premium", price: 65000 },
+      { id: "eforce-prem", name: "E-FORCE Premium", price: 80000 },
+      { id: "etrain-pro", name: "E-TRAIN PRO", price: 100000 }
+    ];
+
+    const ANTIGUEDAD_TIERS = [
+      { pct: 0, label: "0%", time: "< 3 meses" },
+      { pct: 5, label: "5%", time: "3 meses" },
+      { pct: 7.5, label: "7,5%", time: "6 meses" },
+      { pct: 10, label: "10%", time: "9m / 1 año" },
+      { pct: 12.5, label: "12,5%", time: "2 años" },
+      { pct: 15, label: "15%", time: "3 años" },
+      { pct: 17.5, label: "17,5%", time: "4 años" },
+      { pct: 20, label: "20%", time: "5+ años" }
+    ];
+
+    const MONTHS_ES = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    const state = {
+      planId: "erun-gen",
+      planName: "E-RUN General",
+      basePrice: 40000,
+      mode: "regular",
+      antiguedadPct: 0,
+      antiguedadTime: "< 3 meses",
+      constancia: false,
+      stackRule: "direct",
+      roundStep: 500
+    };
+
+    const els = {
+      pinScreen: document.getElementById("pinScreen"),
+      pinForm: document.getElementById("pinForm"),
+      pinInput: document.getElementById("pinInput"),
+      rememberDevice: document.getElementById("rememberDevice"),
+      pinError: document.getElementById("pinError"),
+      appContainer: document.getElementById("appContainer"),
+      lockBtn: document.getElementById("lockBtn"),
+      plansGrid: document.getElementById("plansGrid"),
+      planNameInput: document.getElementById("planNameInput"),
+      basePriceInput: document.getElementById("basePriceInput"),
+      modeSelector: document.getElementById("modeSelector"),
+      promoAlert: document.getElementById("promoAlert"),
+      discountsBlock: document.getElementById("discountsBlock"),
+      tiersGrid: document.getElementById("tiersGrid"),
+      constanciaCard: document.getElementById("constanciaCard"),
+      constanciaCheck: document.getElementById("constanciaCheck"),
+      stackSelector: document.getElementById("stackSelector"),
+      roundSelector: document.getElementById("roundSelector"),
+      totalLabel: document.getElementById("totalLabel"),
+      totalAmount: document.getElementById("totalAmount"),
+      subMetric: document.getElementById("subMetric"),
+      breakdown: document.getElementById("breakdown"),
+      athleteName: document.getElementById("athleteName"),
+      monthSelect: document.getElementById("monthSelect"),
+      phoneInput: document.getElementById("phoneInput"),
+      aliasInput: document.getElementById("aliasInput"),
+      cbuInput: document.getElementById("cbuInput"),
+      holderInput: document.getElementById("holderInput"),
+      waPreview: document.getElementById("waPreview"),
+      copyBtn: document.getElementById("copyBtn"),
+      waBtn: document.getElementById("waBtn"),
+      refRuleNote: document.getElementById("refRuleNote"),
+      refTable: document.getElementById("refTable"),
+      toast: document.getElementById("toast")
+    };
+
+    // === LÓGICA DE BLOQUEO POR PIN ===
+    function unlockApp() {
+      els.pinScreen.classList.add("hidden");
+      els.appContainer.classList.remove("hidden");
+      els.pinInput.value = "";
+      els.pinError.textContent = "";
+    }
+
+    function lockApp() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_UNLOCK);
+        sessionStorage.removeItem(STORAGE_KEY_UNLOCK);
+      } catch (e) {}
+      els.appContainer.classList.add("hidden");
+      els.pinScreen.classList.remove("hidden");
+      els.pinInput.value = "";
+      els.pinError.textContent = "";
+      els.pinInput.focus();
+    }
+
+    function checkSavedUnlock() {
+      try {
+        const persisted = localStorage.getItem(STORAGE_KEY_UNLOCK) === "1";
+        const sessionOk = sessionStorage.getItem(STORAGE_KEY_UNLOCK) === "1";
+        if (persisted || sessionOk) {
+          unlockApp();
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    els.pinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = els.pinInput.value.trim();
+      if (entered === ACCESS_PIN) {
+        try {
+          if (els.rememberDevice.checked) {
+            localStorage.setItem(STORAGE_KEY_UNLOCK, "1");
+          } else {
+            sessionStorage.setItem(STORAGE_KEY_UNLOCK, "1");
+          }
+        } catch (err) {}
+        unlockApp();
+      } else {
+        els.pinError.textContent = "PIN incorrecto. Probá de nuevo.";
+        els.pinInput.classList.remove("error");
+        void els.pinInput.offsetWidth;
+        els.pinInput.classList.add("error");
+        els.pinInput.value = "";
+        els.pinInput.focus();
+      }
+    });
+
+    els.lockBtn.addEventListener("click", lockApp);
+
+    // === LÓGICA DE CALCULADORA ===
+    function formatARS(value) {
+      const safe = Number.isFinite(value) ? value : 0;
+      const isInt = Math.abs(safe - Math.round(safe)) < 0.005;
+      if (isInt) {
+        return "$" + Math.round(safe).toLocaleString("es-AR");
+      }
+      return "$" + safe.toLocaleString("es-AR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatPct(pct) {
+      return String(pct).replace(".", ",") + "%";
+    }
+
+    function roundAmount(value, step) {
+      if (!step || step <= 0) return value;
+      return Math.round(value / step) * step;
+    }
+
+    function computeRegular(base, antiguedadPct, hasConstancia, stackRule, roundStep) {
+      const constPct = hasConstancia ? 10 : 0;
+      let antiguedadDisc = 0;
+      let constDisc = 0;
+      let exact = base;
+      let effectivePct = 0;
+
+      if (stackRule === "direct") {
+        effectivePct = antiguedadPct + constPct;
+        antiguedadDisc = base * (antiguedadPct / 100);
+        constDisc = base * (constPct / 100);
+        exact = base - antiguedadDisc - constDisc;
+      } else {
+        antiguedadDisc = base * (antiguedadPct / 100);
+        const afterAntiguedad = base - antiguedadDisc;
+        constDisc = afterAntiguedad * (constPct / 100);
+        exact = afterAntiguedad - constDisc;
+        effectivePct = base > 0 ? ((base - exact) / base) * 100 : 0;
+      }
+
+      const finalAmount = Math.max(0, roundAmount(exact, roundStep));
+      const roundingDiff = finalAmount - exact;
+
+      return {
+        base,
+        antiguedadPct,
+        constPct,
+        antiguedadDisc,
+        constDisc,
+        totalDisc: base - exact,
+        effectivePct,
+        exact,
+        finalAmount,
+        roundingDiff
+      };
+    }
+
+    function renderPlans() {
+      els.plansGrid.innerHTML = "";
+      PLANS.forEach((plan) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "plan-btn" + (state.planId === plan.id ? " active" : "");
+        btn.innerHTML =
+          '<span class="plan-name">' + plan.name + "</span>" +
+          '<span class="plan-price">' + formatARS(plan.price) + " / mes</span>";
+        btn.addEventListener("click", () => {
+          state.planId = plan.id;
+          state.planName = plan.name;
+          state.basePrice = plan.price;
+          els.planNameInput.value = plan.name;
+          els.basePriceInput.value = plan.price;
+          renderPlans();
+          updateAll();
+        });
+        els.plansGrid.appendChild(btn);
+      });
+    }
+
+    function renderTiers() {
+      els.tiersGrid.innerHTML = "";
+      ANTIGUEDAD_TIERS.forEach((tier) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tier-btn" + (state.antiguedadPct === tier.pct ? " active" : "");
+        btn.innerHTML =
+          '<span class="tier-pct">' + tier.label + "</span>" +
+          '<span class="tier-time">' + tier.time + "</span>";
+        btn.addEventListener("click", () => {
+          state.antiguedadPct = tier.pct;
+          state.antiguedadTime = tier.time;
+          renderTiers();
+          updateAll();
+        });
+        els.tiersGrid.appendChild(btn);
+      });
+    }
+
+    function initMonths() {
+      const now = new Date();
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
+
+      MONTHS_ES.forEach((m, idx) => {
+        const opt = document.createElement("option");
+        opt.value = m + " " + currentYear;
+        opt.textContent = m + " " + currentYear;
+        if (idx === currentMonth) opt.selected = true;
+        els.monthSelect.appendChild(opt);
+      });
+
+      const nextYearJan = document.createElement("option");
+      nextYearJan.value = "Enero " + (currentYear + 1);
+      nextYearJan.textContent = "Enero " + (currentYear + 1);
+      els.monthSelect.appendChild(nextYearJan);
+    }
+
+    function loadSavedBankData() {
+      try {
+        const savedAlias = localStorage.getItem(STORAGE_KEY_ALIAS);
+        const savedCbu = localStorage.getItem(STORAGE_KEY_CBU);
+        const savedHolder = localStorage.getItem(STORAGE_KEY_HOLDER);
+        if (savedAlias) els.aliasInput.value = savedAlias;
+        if (savedCbu) els.cbuInput.value = savedCbu;
+        if (savedHolder) els.holderInput.value = savedHolder;
+      } catch (e) {}
+    }
+
+    function saveLocalField(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    function buildWhatsAppMessage(calc) {
+      const name = els.athleteName.value.trim();
+      const greeting = name ? "¡Hola " + name + "! 👋" : "¡Hola! 👋";
+      const month = els.monthSelect.value;
+      const alias = els.aliasInput.value.trim();
+      const cbu = els.cbuInput.value.trim();
+      const holder = els.holderInput.value.trim();
+      const lines = [greeting, ""];
+
+      if (state.mode === "regular") {
+        lines.push("Te paso el detalle de tu cuota de *" + month + "* en *E-TRAIN | Profe Eloy*:");
+        lines.push("");
+        lines.push("• *Plan:* " + state.planName + " (Base " + formatARS(calc.base) + ")");
+        if (calc.antiguedadPct > 0) {
+          lines.push("• *Descuento por Antigüedad (" + formatPct(calc.antiguedadPct) + " — " + state.antiguedadTime + " entrenando juntos):* -" + formatARS(calc.antiguedadDisc));
+        }
+        if (calc.constPct > 0) {
+          lines.push("• *Bono de Constancia (10%):* -" + formatARS(calc.constDisc));
+        }
+        lines.push("");
+        lines.push("✅ *Total a abonar:* *" + formatARS(calc.finalAmount) + "*");
+      } else if (state.mode === "promo3x2") {
+        lines.push("Te paso el detalle de la *Promo Trimestral 3x2* en *E-TRAIN | Profe Eloy*:");
+        lines.push("");
+        lines.push("• *Plan:* " + state.planName + " (Base " + formatARS(calc.base) + " / mes)");
+        lines.push("• *Beneficio:* Abonás 2 meses por adelantado y el 3° mes va bonificado.");
+        lines.push("• *Valor promedio mensual:* " + formatARS(calc.perMonth));
+        lines.push("");
+        lines.push("✅ *Total trimestre (3 meses):* *" + formatARS(calc.finalAmount) + "*");
+      } else if (state.mode === "promo2x1") {
+        lines.push("Te paso el detalle de la *Promo 2x1 de Ingreso* (" + month + ") en *E-TRAIN | Profe Eloy*:");
+        lines.push("");
+        lines.push("• *Plan:* " + state.planName + " (Base " + formatARS(calc.base) + ")");
+        lines.push("• *Beneficio:* 2 atletas nuevos abonan 1 sola cuota el primer mes.");
+        lines.push("• *Por atleta:* " + formatARS(calc.perAthlete));
+        lines.push("");
+        lines.push("✅ *Total a abonar (entre 2):* *" + formatARS(calc.finalAmount) + "*");
+      }
+
+      lines.push("📅 *Vencimiento:* del 1 al 10 del mes.");
+
+      if (alias || cbu || holder) {
+        lines.push("");
+        lines.push("*Datos para transferir:*");
+        if (alias) lines.push("💳 *Alias:* `" + alias + "`");
+        if (cbu) lines.push("🏦 *CBU / CVU:* `" + cbu + "`");
+        if (holder) lines.push("👤 *Titular:* " + holder);
+      }
+
+      lines.push("");
+      lines.push("Cuando realices la transferencia, mandame el comprobante por acá. ¡A seguir entrenando! 💪");
+
+      return lines.join("\n");
+    }
+
+    function renderReferenceTable() {
+      const ruleText = state.stackRule === "direct" ? "Suma directa" : "En cascada";
+      const roundText = state.roundStep === 0 ? "Exacto" : "Redondeo a " + formatARS(state.roundStep);
+      els.refRuleNote.textContent = "Regla activa: " + ruleText + " · " + roundText;
+
+      let thead = "<thead><tr><th>Plan</th>";
+      ANTIGUEDAD_TIERS.forEach((t) => {
+        thead += "<th>" + t.label + "</th>";
+      });
+      thead += '<th class="max-col">20% + 10%</th></tr></thead>';
+
+      let tbody = "<tbody>";
+      PLANS.forEach((p) => {
+        tbody += "<tr><td>" + p.name + "</td>";
+        ANTIGUEDAD_TIERS.forEach((t) => {
+          const r = computeRegular(p.price, t.pct, false, state.stackRule, state.roundStep);
+          tbody += "<td>" + formatARS(r.finalAmount) + "</td>";
+        });
+        const maxR = computeRegular(p.price, 20, true, state.stackRule, state.roundStep);
+        tbody += '<td class="max-col">' + formatARS(maxR.finalAmount) + "</td></tr>";
+      });
+      tbody += "</tbody>";
+
+      els.refTable.innerHTML = thead + tbody;
+    }
+
+    function updateAll() {
+      const base = Math.max(0, Number(state.basePrice) || 0);
+      const isPromo = state.mode !== "regular";
+
+      els.discountsBlock.classList.toggle("locked", isPromo);
+      els.constanciaCard.classList.toggle("active", state.constancia && !isPromo);
+
+      if (state.mode === "promo3x2") {
+        els.promoAlert.textContent = "Promo 3x2 activa: pagás 2 meses y el 3° es gratis. No acumula Descuento por Antigüedad ni Bono de Constancia durante el trimestre.";
+        els.promoAlert.classList.add("visible");
+      } else if (state.mode === "promo2x1") {
+        els.promoAlert.textContent = "Promo 2x1 activa: 2 ingresos nuevos pagan 1 sola cuota el 1° mes. No acumula Descuento por Antigüedad ni Bono de Constancia.";
+        els.promoAlert.classList.add("visible");
+      } else {
+        els.promoAlert.classList.remove("visible");
+      }
+
+      let calc = {};
+      const rows = [];
+
+      if (state.mode === "regular") {
+        calc = computeRegular(base, state.antiguedadPct, state.constancia, state.stackRule, state.roundStep);
+        els.totalLabel.textContent = "Cuota mensual a abonar";
+        els.totalAmount.textContent = formatARS(calc.finalAmount);
+        els.subMetric.style.display = "none";
+
+        rows.push({ label: "Cuota base (" + state.planName + ")", val: formatARS(calc.base) });
+        if (calc.antiguedadPct > 0) {
+          rows.push({
+            label: "Descuento por Antigüedad (" + formatPct(calc.antiguedadPct) + " · " + state.antiguedadTime + ")",
+            val: "-" + formatARS(calc.antiguedadDisc),
+            cls: "discount"
+          });
+        }
+        if (calc.constPct > 0) {
+          rows.push({
+            label: "Bono de Constancia (10%)",
+            val: "-" + formatARS(calc.constDisc),
+            cls: "discount"
+          });
+        }
+        if (calc.totalDisc > 0) {
+          const effRounded = Math.round(calc.effectivePct * 100) / 100;
+          rows.push({
+            label: "Descuento efectivo total (" + formatPct(effRounded) + ")",
+            val: "-" + formatARS(calc.totalDisc),
+            cls: "discount"
+          });
+        }
+        if (Math.abs(calc.roundingDiff) >= 0.01) {
+          const sign = calc.roundingDiff > 0 ? "+" : "-";
+          rows.push({ label: "Subtotal exacto", val: formatARS(calc.exact) });
+          rows.push({ label: "Ajuste por redondeo", val: sign + formatARS(Math.abs(calc.roundingDiff)) });
+        }
+      } else if (state.mode === "promo3x2") {
+        const exactTotal = base * 2;
+        const finalAmount = roundAmount(exactTotal, state.roundStep);
+        const perMonth = finalAmount / 3;
+        const saving = base;
+        calc = { base, finalAmount, perMonth, saving };
+
+        els.totalLabel.textContent = "Total Trimestral 3x2";
+        els.totalAmount.textContent = formatARS(finalAmount);
+        els.subMetric.textContent = "Equivale a " + formatARS(perMonth) + " por mes (ahorrás " + formatARS(saving) + ")";
+        els.subMetric.style.display = "block";
+
+        rows.push({ label: "3 meses a valor base", val: formatARS(base * 3) });
+        rows.push({ label: "3° mes bonificado (3x2)", val: "-" + formatARS(base), cls: "discount" });
+      } else if (state.mode === "promo2x1") {
+        const exactTotal = base;
+        const finalAmount = roundAmount(exactTotal, state.roundStep);
+        const perAthlete = finalAmount / 2;
+        calc = { base, finalAmount, perAthlete };
+
+        els.totalLabel.textContent = "Total Promo 2x1 (2 atletas)";
+        els.totalAmount.textContent = formatARS(finalAmount);
+        els.subMetric.textContent = "Queda en " + formatARS(perAthlete) + " por atleta el 1° mes";
+        els.subMetric.style.display = "block";
+
+        rows.push({ label: "2 cuotas base", val: formatARS(base * 2) });
+        rows.push({ label: "Bonificación 2x1 (1° mes)", val: "-" + formatARS(base), cls: "discount" });
+      }
+
+      els.breakdown.innerHTML = rows
+        .map((r) => '<div class="bd-row ' + (r.cls || "") + '"><span>' + r.label + "</span><strong>" + r.val + "</strong></div>")
+        .join("");
+
+      els.waPreview.value = buildWhatsAppMessage(calc);
+      renderReferenceTable();
+    }
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      setTimeout(() => els.toast.classList.remove("show"), 2000);
+    }
+
+    // Event Listeners
+    els.planNameInput.addEventListener("input", (e) => {
+      state.planName = e.target.value || "Plan E-TRAIN";
+      updateAll();
+    });
+
+    els.basePriceInput.addEventListener("input", (e) => {
+      state.basePrice = Number(e.target.value) || 0;
+      const matched = PLANS.find((p) => p.price === state.basePrice && p.name === state.planName);
+      state.planId = matched ? matched.id : "";
+      renderPlans();
+      updateAll();
+    });
+
+    els.modeSelector.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mode]");
+      if (!btn) return;
+      state.mode = btn.dataset.mode;
+      els.modeSelector.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      updateAll();
+    });
+
+    els.constanciaCheck.addEventListener("change", (e) => {
+      state.constancia = e.target.checked;
+      updateAll();
+    });
+
+    els.stackSelector.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-stack]");
+      if (!btn) return;
+      state.stackRule = btn.dataset.stack;
+      els.stackSelector.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      updateAll();
+    });
+
+    els.roundSelector.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-round]");
+      if (!btn) return;
+      state.roundStep = Number(btn.dataset.round);
+      els.roundSelector.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      updateAll();
+    });
+
+    els.athleteName.addEventListener("input", updateAll);
+    els.monthSelect.addEventListener("change", updateAll);
+
+    els.aliasInput.addEventListener("input", (e) => {
+      saveLocalField(STORAGE_KEY_ALIAS, e.target.value);
+      updateAll();
+    });
+
+    els.cbuInput.addEventListener("input", (e) => {
+      saveLocalField(STORAGE_KEY_CBU, e.target.value);
+      updateAll();
+    });
+
+    els.holderInput.addEventListener("input", (e) => {
+      saveLocalField(STORAGE_KEY_HOLDER, e.target.value);
+      updateAll();
+    });
+
+    els.copyBtn.addEventListener("click", async () => {
+      const text = els.waPreview.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Mensaje copiado");
+      } catch (err) {
+        els.waPreview.select();
+        document.execCommand("copy");
+        showToast("Mensaje copiado");
+      }
+    });
+
+    els.waBtn.addEventListener("click", () => {
+      const text = encodeURIComponent(els.waPreview.value);
+      let rawPhone = els.phoneInput.value.replace(/\D/g, "");
+      if (rawPhone && rawPhone.length === 10) {
+        rawPhone = "549" + rawPhone;
+      }
+      const url = rawPhone
+        ? "https://wa.me/" + rawPhone + "?text=" + text
+        : "https://wa.me/?text=" + text;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    // Registro PWA (Service Worker aislado en /calculacuotas/)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw-calculacuotas.js").catch(() => {});
+      });
+    }
+
+    // Init
+    checkSavedUnlock();
+    initMonths();
+    loadSavedBankData();
+    renderPlans();
+    renderTiers();
+    updateAll();
+  </script>
+</body>
+</html>
