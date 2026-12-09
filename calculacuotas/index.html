@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CalculaCuotas" />
   <link rel="manifest" href="./manifest-calculacuotas.json" />
- <link rel="icon" type="image/png" href="/favicon.png" />
-<link rel="apple-touch-icon" href="/favicon.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
   <title>CalculaCuotas — E-TRAIN | Profe Eloy</title>
   <style>
     :root {
@@ -613,7 +613,7 @@
 
     /* WhatsApp */
     textarea#waPreview {
-      min-height: 195px;
+      min-height: 205px;
       resize: vertical;
       font-size: 0.86rem;
       line-height: 1.45;
@@ -884,7 +884,7 @@
           <input type="text" id="athleteName" placeholder="Ej: Lucas" />
         </div>
         <div>
-          <label class="field-label" for="monthSelect">Mes de cuota</label>
+          <label class="field-label" for="monthSelect" id="monthSelectLabel">Mes de cuota</label>
           <select id="monthSelect"></select>
         </div>
       </div>
@@ -1007,6 +1007,7 @@
       subMetric: document.getElementById("subMetric"),
       breakdown: document.getElementById("breakdown"),
       athleteName: document.getElementById("athleteName"),
+      monthSelectLabel: document.getElementById("monthSelectLabel"),
       monthSelect: document.getElementById("monthSelect"),
       phoneInput: document.getElementById("phoneInput"),
       aliasInput: document.getElementById("aliasInput"),
@@ -1075,6 +1076,56 @@
     });
 
     els.lockBtn.addEventListener("click", lockApp);
+
+    // === LÓGICA DE MESES Y TRIMESTRE 3x2 ===
+    function formatQuarterFromDate(year, monthIdx) {
+      const d1 = new Date(year, monthIdx, 1);
+      const d2 = new Date(year, monthIdx + 1, 1);
+      const d3 = new Date(year, monthIdx + 2, 1);
+
+      const m1 = MONTHS_ES[d1.getMonth()];
+      const m2 = MONTHS_ES[d2.getMonth()];
+      const m3 = MONTHS_ES[d3.getMonth()];
+      const y1 = d1.getFullYear();
+      const y2 = d2.getFullYear();
+      const y3 = d3.getFullYear();
+
+      if (y1 === y3) {
+        return m1 + ", " + m2 + " y " + m3 + " " + y1;
+      }
+      if (y1 === y2) {
+        return m1 + ", " + m2 + " " + y1 + " y " + m3 + " " + y3;
+      }
+      return m1 + " " + y1 + ", " + m2 + " y " + m3 + " " + y3;
+    }
+
+    function updateMonthOptions() {
+      const now = new Date();
+      const baseYear = now.getFullYear();
+      const baseMonth = now.getMonth();
+      const is3x2 = state.mode === "promo3x2";
+
+      els.monthSelectLabel.textContent = is3x2 ? "Trimestre cubierto (3x2)" : "Mes de cuota";
+
+      Array.from(els.monthSelect.options).forEach((opt) => {
+        const offset = Number(opt.value);
+        const d = new Date(baseYear, baseMonth + offset, 1);
+        opt.textContent = is3x2
+          ? formatQuarterFromDate(d.getFullYear(), d.getMonth())
+          : MONTHS_ES[d.getMonth()] + " " + d.getFullYear();
+      });
+    }
+
+    function initMonths() {
+      els.monthSelect.innerHTML = "";
+      [-1, 0, 1].forEach((offset) => {
+        const opt = document.createElement("option");
+        opt.value = String(offset);
+        if (offset === 0) opt.selected = true;
+        els.monthSelect.appendChild(opt);
+      });
+      updateMonthOptions();
+    }
 
     // === LÓGICA DE CALCULADORA ===
     function formatARS(value) {
@@ -1176,25 +1227,6 @@
       });
     }
 
-    function initMonths() {
-      const now = new Date();
-      const currentMonth = now.getMonth();
-      const currentYear = now.getFullYear();
-
-      MONTHS_ES.forEach((m, idx) => {
-        const opt = document.createElement("option");
-        opt.value = m + " " + currentYear;
-        opt.textContent = m + " " + currentYear;
-        if (idx === currentMonth) opt.selected = true;
-        els.monthSelect.appendChild(opt);
-      });
-
-      const nextYearJan = document.createElement("option");
-      nextYearJan.value = "Enero " + (currentYear + 1);
-      nextYearJan.textContent = "Enero " + (currentYear + 1);
-      els.monthSelect.appendChild(nextYearJan);
-    }
-
     function loadSavedBankData() {
       try {
         const savedAlias = localStorage.getItem(STORAGE_KEY_ALIAS);
@@ -1215,7 +1247,7 @@
     function buildWhatsAppMessage(calc) {
       const name = els.athleteName.value.trim();
       const greeting = name ? "¡Hola " + name + "! 👋" : "¡Hola! 👋";
-      const month = els.monthSelect.value;
+      const month = els.monthSelect.options[els.monthSelect.selectedIndex]?.textContent || "";
       const alias = els.aliasInput.value.trim();
       const cbu = els.cbuInput.value.trim();
       const holder = els.holderInput.value.trim();
@@ -1237,6 +1269,7 @@
         lines.push("Te paso el detalle de la *Promo Trimestral 3x2* en *E-TRAIN | Profe Eloy*:");
         lines.push("");
         lines.push("• *Plan:* " + state.planName + " (Base " + formatARS(calc.base) + " / mes)");
+        lines.push("• *Período cubierto:* " + month);
         lines.push("• *Beneficio:* Abonás 2 meses por adelantado y el 3° mes va bonificado.");
         lines.push("• *Valor promedio mensual:* " + formatARS(calc.perMonth));
         lines.push("");
@@ -1245,10 +1278,10 @@
         lines.push("Te paso el detalle de la *Promo 2x1 de Ingreso* (" + month + ") en *E-TRAIN | Profe Eloy*:");
         lines.push("");
         lines.push("• *Plan:* " + state.planName + " (Base " + formatARS(calc.base) + ")");
-        lines.push("• *Beneficio:* 2 atletas nuevos abonan 1 sola cuota el primer mes.");
-        lines.push("• *Por atleta:* " + formatARS(calc.perAthlete));
+        lines.push("• *Beneficio:* Entrenan 2 personas juntas el 1° mes y abona 1 sola cuota.");
+        lines.push("• *2° atleta:* Bonificado durante el 1° mes.");
         lines.push("");
-        lines.push("✅ *Total a abonar (entre 2):* *" + formatARS(calc.finalAmount) + "*");
+        lines.push("✅ *Total a abonar:* *" + formatARS(calc.finalAmount) + "*");
       }
 
       lines.push("📅 *Vencimiento:* del 1 al 10 del mes.");
@@ -1297,6 +1330,8 @@
       const base = Math.max(0, Number(state.basePrice) || 0);
       const isPromo = state.mode !== "regular";
 
+      updateMonthOptions();
+
       els.discountsBlock.classList.toggle("locked", isPromo);
       els.constanciaCard.classList.toggle("active", state.constancia && !isPromo);
 
@@ -1304,7 +1339,7 @@
         els.promoAlert.textContent = "Promo 3x2 activa: pagás 2 meses y el 3° es gratis. No acumula Descuento por Antigüedad ni Bono de Constancia durante el trimestre.";
         els.promoAlert.classList.add("visible");
       } else if (state.mode === "promo2x1") {
-        els.promoAlert.textContent = "Promo 2x1 activa: 2 ingresos nuevos pagan 1 sola cuota el 1° mes. No acumula Descuento por Antigüedad ni Bono de Constancia.";
+        els.promoAlert.textContent = "Promo 2x1 activa: entrenan 2 personas juntas el 1° mes y abona 1 sola cuota. No acumula Descuento por Antigüedad ni Bono de Constancia.";
         els.promoAlert.classList.add("visible");
       } else {
         els.promoAlert.classList.remove("visible");
@@ -1364,16 +1399,15 @@
       } else if (state.mode === "promo2x1") {
         const exactTotal = base;
         const finalAmount = roundAmount(exactTotal, state.roundStep);
-        const perAthlete = finalAmount / 2;
-        calc = { base, finalAmount, perAthlete };
+        calc = { base, finalAmount };
 
-        els.totalLabel.textContent = "Total Promo 2x1 (2 atletas)";
+        els.totalLabel.textContent = "Total a abonar (Promo 2x1)";
         els.totalAmount.textContent = formatARS(finalAmount);
-        els.subMetric.textContent = "Queda en " + formatARS(perAthlete) + " por atleta el 1° mes";
+        els.subMetric.textContent = "Entrenan 2 personas juntas el 1° mes y abona 1 sola cuota";
         els.subMetric.style.display = "block";
 
-        rows.push({ label: "2 cuotas base", val: formatARS(base * 2) });
-        rows.push({ label: "Bonificación 2x1 (1° mes)", val: "-" + formatARS(base), cls: "discount" });
+        rows.push({ label: "Valor normal de 1 cuota base", val: formatARS(base) });
+        rows.push({ label: "2° atleta bonificado (1° mes)", val: "Bonificado (2x1)", cls: "discount" });
       }
 
       els.breakdown.innerHTML = rows
